@@ -2,9 +2,11 @@
 
 Symulator wiersza poleceń w przeglądarce: **Linux (bash)**, **Windows (cmd)** i **retro DOS**. Można skasować cały dysk, przeczytać raport z katastrofy i cofnąć czas. Prawdziwego komputera program nie dotyka: wszystkie pliki, procesy i sieć są udawane.
 
+**Aplikacja:** https://app.cappysoft.pl/CappyTerminal/
+
 Otwórz `index.html` albo jeden plik `dist/CappyTerminal.html`. Nie trzeba niczego instalować ani zakładać konta. Wszystko poza trybem klasowym działa bez internetu, po polsku i po angielsku.
 
-Kurs krok po kroku, 15 lekcji dla obu systemów, jest w osobnym projekcie **CappyPasta – Konsola**, który korzysta z tego samego silnika.
+Kurs krok po kroku, 15 lekcji dla obu systemów, jest w osobnym projekcie [CappyPasta – Konsola](https://github.com/thecappiestsoft/CappyPasta-Konsola), który korzysta z tego samego silnika.
 
 ## Co jest w środku
 
