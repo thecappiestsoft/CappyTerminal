@@ -288,14 +288,14 @@
 
   // ---- pomoc
   def('man', function* (c) {
-    const o = opcje(c, ''); if (o.zle) return o.zle; const n = o.a[0]; if (!n) return c.err("What manual page do you want?\nFor example, try 'man man'."); const t = CT.pomoc('linux', n, c.env.lang, 'man'); if (!t) { c.err('No manual entry for ' + n); return 16; }
+    const o = opcje(c, ''); if (o.zle) return o.zle; const n = o.a[0]; if (!n) return c.err("What manual page do you want?\nFor example, try 'man man'."); const t = CT.pomoc('linux', n, c.env.lang, 'man', c.tty ? c.env.cols - 4 : 0); if (!t) { c.err('No manual entry for ' + n); return 16; }
     if (c.tty) yield { k: 'pager', t, n: 'man ' + n }; else c.out(t); return 0;
   });
   def('help', { wbud: 1 }, function* (c) {
-    if (c.args[0]) { const t = CT.pomoc('linux', c.args[0], c.env.lang); if (!t) return c.err("bash: help: no help topics match `" + c.args[0] + "'.  Try `help help' or `man -k " + c.args[0] + "' or `info " + c.args[0] + "'."); c.out(t); return 0; }
+    if (c.args[0]) { const t = CT.pomoc('linux', c.args[0], c.env.lang, '', c.tty ? c.env.cols : 0); if (!t) return c.err("bash: help: no help topics match `" + c.args[0] + "'.  Try `help help' or `man -k " + c.args[0] + "' or `info " + c.args[0] + "'."); c.out(t); return 0; }
     lista(c, 'linux'); return 0;
   });
-  function lista(c, os) { const O = CT.OPISY[os]; for (const n of Object.keys(O).sort()) { c.out((os !== 'linux' ? n.toUpperCase() : n).padEnd(15), 'nr'); c.ln(O[n].d[c.env.lang === 'en' ? 1 : 0]); } c.ln(CT.L(c.env.lang, '\nWięcej o komendzie: ', '\nMore about a command: ') + (os !== 'linux' ? 'dir /?' : 'man ls, ls --help')); }
+  function lista(c, os) { const O = CT.OPISY[os], cols = c.tty ? c.env.cols : 0; for (const n of Object.keys(O).sort()) { const p = (os !== 'linux' ? n.toUpperCase() : n).padEnd(15); c.out(p, 'nr'); c.ln(CT.zawin(p + O[n].d[c.env.lang === 'en' ? 1 : 0], cols, 15).slice(p.length)); } c.ln('\n' + CT.zawin(CT.L(c.env.lang, 'Więcej o komendzie: ', 'More about a command: ') + (os !== 'linux' ? 'dir /?' : 'man ls, ls --help'), cols, 0)); }
   CT.listaPomocy = lista; CT.linuxNarz = { opcje, sprobuj, ludzki, data, p2, MIES, DNI, tresc };
-  CT.dodajHelp = () => { const R = CT.REJ.linux; for (const n in R) if (!['echo', '[', 'test'].includes(n) && !R[n].hlp) { R[n].hlp = 1; const f = R[n].fn; R[n].fn = function* (c) { if (c.args.includes('--help')) { c.out(CT.pomoc('linux', R[n].nazwa, c.env.lang)); return 0; } return yield* f(c); }; } };
+  CT.dodajHelp = () => { const R = CT.REJ.linux; for (const n in R) if (!['echo', '[', 'test'].includes(n) && !R[n].hlp) { R[n].hlp = 1; const f = R[n].fn; R[n].fn = function* (c) { if (c.args.includes('--help')) { c.out(CT.pomoc('linux', R[n].nazwa, c.env.lang, '', c.tty ? c.env.cols : 0)); return 0; } return yield* f(c); }; } };
 })(globalThis.CT);

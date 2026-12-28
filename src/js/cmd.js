@@ -170,13 +170,13 @@
   };
   C.plik = function* (c, r, wolane) {
     const o = r.seg[r.seg.length - 1], b = o.toLowerCase().replace(/\.(exe|com)$/, ''), R = rej(c.m); if (/\.(bat|cmd)$/i.test(o)) { yield* C.bat(c.sh, r.node.c, c.name, argi(c.raw), r.seg, wolane); c.bezEl = 1; return c.sh.kod; }
-    if (R[b] && !R[b].wbud) { c.name = b; c.kanon = R[b].nazwa; if (c.args.some(a => a.s && a.v === '/?')) { c.out(CT.pomoc(c.m.os, R[b].nazwa, c.env.lang)); return 0; } return yield* R[b].fn(c); }
+    if (R[b] && !R[b].wbud) { c.name = b; c.kanon = R[b].nazwa; if (c.args.some(a => a.s && a.v === '/?')) { c.out(CT.pomoc(c.m.os, R[b].nazwa, c.env.lang, '', c.tty ? c.env.cols : 0)); return 0; } return yield* R[b].fn(c); }
     c.limit('program', o); c.sym('„' + o + '” to plik na niby, nic się nie uruchomi.', '“' + o + '” is a pretend file, nothing will start.'); return 0;
   };
   C.wykonaj = function* (c, wolane) {
     const R = rej(c.m), n = c.e.klucz;
     if (/^[a-z]:$/i.test(c.name)) { if (c.name.toUpperCase() !== 'C:') return c.err(W.nodrive); return 0; }
-    const k = R[n]; if (k && k.wbud) { c.name = n; c.kanon = k.nazwa; if (c.args.some(a => a.s && a.v === '/?') && n !== 'echo') { c.out(CT.pomoc(c.m.os, k.nazwa, c.env.lang)); return 0; } if (k.bezEl) c.bezEl = 1; return yield* k.fn(c); }
+    const k = R[n]; if (k && k.wbud) { c.name = n; c.kanon = k.nazwa; if (c.args.some(a => a.s && a.v === '/?') && n !== 'echo') { c.out(CT.pomoc(c.m.os, k.nazwa, c.env.lang, '', c.tty ? c.env.cols : 0)); return 0; } if (k.bezEl) c.bezEl = 1; return yield* k.fn(c); }
     const r = C.znajdz(c.m, c.name); if (r) return yield* C.plik(c, r, wolane);
     c.sh.ev(k ? 'zlaSciezka' : 'nieznana', { name: c.name.toLowerCase() }); c.err("'" + c.name + "' is not recognized as an internal or external command,\noperable program or batch file."); return k ? 1 : 9009;
   };

@@ -1,6 +1,6 @@
 'use strict';
 // Test w prawdziwej przeglądarce na pliku z dist, bez internetu: node tools/bundle.js && node tools/przegladarka.js [część]
-const path = require('path'), { spawn } = require('child_process'), J = JSON.stringify, CZ = ['klawisze', 'edytory', 'katastrofa', 'telefon', 'start', 'generator', 'klasa', 'dostepnosc'], cz = process.argv[2];
+const path = require('path'), { spawn } = require('child_process'), J = JSON.stringify, CZ = ['klawisze', 'edytory', 'katastrofa', 'telefon', 'start', 'kursor', 'pomoc', 'generator', 'klasa', 'dostepnosc'], cz = process.argv[2];
 if (!cz) { let zle = 0; const q = CZ.slice(), p = async () => { while (q.length) { const c = q.shift(); await new Promise(r => { let o = ''; const x = spawn(process.execPath, [__filename, c], { stdio: ['ignore', 'pipe', 'pipe'] }); x.stdout.on('data', d => { o += d; }); x.stderr.on('data', d => { o += d; }); x.on('close', k => { if (k) zle = 1; console.log(o.trim()); r(); }); }); } }; Promise.all([p(), p(), p()]).then(() => process.exit(zle)); return; }
 const T = require('./chrome.js'), { ok } = T;
 (async () => {
@@ -34,10 +34,26 @@ const T = require('./chrome.js'), { ok } = T;
     },
     async start() {
       for (const l of ['pl', 'en']) for (const [w, h] of [[1920, 1080], [1366, 700], [1024, 600], [768, 1024], [590, 840], [412, 915], [390, 700], [360, 640], [320, 568]]) {
-        const t = await karta('#', w, h, '?lang=' + l), geo = "JSON.stringify([...document.querySelectorAll('h1,.st-prawa .dymek,.st-biurko,.szafa,.urz,.stopka')].map(e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(Math.round)}))", g0 = await t.ev(geo), zle = [], teksty = new Set();
+        const t = await karta('#', w, h, '?lang=' + l); await t.until("document.fonts.status==='loaded'"); await t.ev('document.fonts.ready.then(()=>1)'); await T.wait(150); const geo = "JSON.stringify([...document.querySelectorAll('h1,.st-prawa .dymek,.st-biurko,.szafa,.urz,.stopka')].map(e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(Math.round)}))", g0 = await t.ev(geo), zle = [], teksty = new Set();
         for (let i = 0; i < 5; i++) for (const z of ['mouseenter', 'focus']) { await t.ev(`document.querySelectorAll('.urz')[${i}].dispatchEvent(new Event('${z}'))`); await T.wait(40); if (await t.ev(geo) !== g0) zle.push(i + z); teksty.add(await t.ev("[...document.querySelectorAll('.st-prawa .dymek p')].filter(p=>getComputedStyle(p).visibility==='visible').map(p=>p.textContent).join('|')")); }
         const m = await t.ev("(()=>{const d=document.querySelector('.st-prawa .dymek'),s=document.querySelector('.stopka').getBoundingClientRect(),u=[...document.querySelectorAll('.urz')].map(e=>e.getBoundingClientRect()),k=document.querySelector('.st-biurko .kapi-ramka').getBoundingClientRect();return {uciety:d.scrollHeight>d.clientHeight+1,stopka:Math.round(s.bottom-innerHeight),przycisk:Math.round(Math.min(...u.map(r=>r.height))),kapi:Math.round(k.height),nachodzi:u.at(-1).bottom>s.top+1}})()");
         ok(!zle.length && teksty.size === 5 && ![...teksty].some(x => !x || x.includes('|')) && !m.uciety && m.stopka <= 0 && m.przycisk >= 40 && !m.nachodzi, `start ${l} ${w}x${h}: nic nie skacze ${zle} ${J(m)}`); if (l === 'pl') { await t.ev("document.querySelectorAll('.urz')[1].dispatchEvent(new Event('mouseenter'))"); await t.shot('start-' + w, w, h); }
+      }
+    },
+    async kursor() {
+      // miejsce wpisywania ma być dokładnie tam, gdzie kończy się znak zachęty; po Enterze tekst nie może przeskoczyć
+      const M = `(()=>{const T=${app}.T,w=T.wiersz.getBoundingClientRect(),z=T.miara.getBoundingClientRect().width/50,sp=T.znak.lastChild,r=document.createRange(),n=sp.lastChild;r.setStart(n,n.length-1);r.setEnd(n,n.length);const a=[...r.getClientRects()].at(-1),lh=parseFloat(getComputedStyle(T.log).lineHeight),p=T.pole.getBoundingClientRect(),cs=getComputedStyle(T.pole);let x=a.right-w.left,y=Math.round((a.top+a.height/2-w.top-lh/2)/lh);const szer=Math.floor(p.width/z+.01);if(Math.round(x/z)>=szer){x=0;y++}return {roz:[Math.round(parseFloat(cs.textIndent)/z-x/z),Math.round((p.top-w.top)/lh)-y],szer,wiersz:y,kol:Math.round(x/z)}})()`;
+      for (const [w, h] of [[1920, 1080], [1366, 700], [900, 700], [412, 915], [360, 640], [320, 568]]) for (const os of ['linux', 'windows', 'dos/0']) {
+        const t = await karta('#' + os, w, h), zle = []; let maks = 0, ob = ''; await t.until(app); const kat = os === 'linux' ? 'abcdefghij' : 'abcdefgh';
+        for (let i = 0; i < 9; i++) { if (i) { await t.ev(`${app}.T.pole.value=${J(os === 'linux' ? `mkdir ${kat}; cd ${kat}` : `mkdir ${kat}`)};${app}.T.enter()`); await gotowe(t); if (os !== 'linux') { await t.ev(`${app}.T.pole.value='cd ${kat}';${app}.T.enter()`); await gotowe(t); } } const m = await t.ev(M); if (m.roz.join() !== '0,0') zle.push(i + ':' + J(m)); maks = Math.max(maks, m.wiersz); ob = m; }
+        ok(!zle.length, `kursor ${os} ${w}x${h}: zaraz za znakiem zachęty, najwyżej ${maks} zawinięć ${zle.slice(0, 2)}`); if (w === 360 || w === 1366) await t.shot(`kursor-${os.slice(0, 3)}-${w}`, w, h);
+      }
+    },
+    async pomoc() {
+      for (const [w, h] of [[1366, 700], [900, 700], [360, 640]]) for (const [os, k] of [['linux', 'help'], ['linux', 'grep --help'], ['linux', 'man grep'], ['windows', 'help'], ['windows', 'del /?'], ['dos/0', 'help']]) {
+        const t = await karta('#' + os, w, h); await t.until(app); await t.ev("document.fonts.ready.then(()=>1)"); await t.ev(`${app}.T.pole.value=${J(k)};${app}.T.enter()`); await T.wait(250); const man = k.startsWith('man'); if (!man) await gotowe(t);
+        const m = await t.ev(`(()=>{const T=${app}.T,e=${man}?document.querySelector('.nakladka pre'):T.log,r=document.createRange();r.selectNodeContents(e);const lh=parseFloat(getComputedStyle(e).lineHeight),wys=${man}?null:e.getBoundingClientRect().height,W=e.textContent.replace(/\\n$/,'').split('\\n'),z=T.miara.getBoundingClientRect().width/50,s=getComputedStyle(e),kol=Math.floor((e.clientWidth-(${man}?parseFloat(s.paddingLeft)*2:0))/z+.01);return {kol,najdl:Math.max(...W.slice(${man}?1:4).map(x=>x.length))}})()`);
+        ok(m.najdl <= m.kol, `${os} „${k}” ${w}x${h}: wiersze mieszczą się w oknie ${J(m)}`); if (k === 'help' && os === 'linux' || man) await t.shot(`pomoc-${man ? 'man' : 'help'}-${w}`, w, h);
       }
     },
     async generator() {

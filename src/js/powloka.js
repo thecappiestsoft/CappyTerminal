@@ -146,18 +146,24 @@
     const przecinek = () => { let v = przyp(); while (t[i] === ',') { i++; v = przyp(); } return v; }; if (!t.length) return 0; const v = przecinek(); if (i < t.length) throw { dzialanie: 'syntax', co: s }; return v;
   };
 
+  // Łamie długi wiersz całymi słowami; dalsze wiersze zaczynają się w kolumnie kol, równo z opisem. cols = 0: bez łamania (plik, potok).
+  CT.zawin = (t, cols, kol) => {
+    if (!cols || t.length <= cols) return t; if (cols - kol < 12) kol = Math.min(kol, 2); const w = []; let l = t.slice(0, kol), pusty = true;
+    for (let s of t.slice(kol).split(' ')) { if (!pusty && l.length + 1 + s.length > cols) { w.push(l); l = ' '.repeat(kol); pusty = true; } while (s.length > cols - l.length && pusty) { const n = cols - l.length; w.push(l + s.slice(0, n)); s = s.slice(n); l = ' '.repeat(kol); } l += (pusty ? '' : ' ') + s; pusty = false; }
+    w.push(l); return w.join('\n');
+  };
   // Strony pomocy powstają z opisów w pomoc.js, więc --help, man i /? zawsze zgadzają się z tym, co symulator umie.
-  CT.pomoc = (os, nazwa, lang, styl) => {
+  CT.pomoc = (os, nazwa, lang, styl, cols) => {
     const d = CT.OPISY[os][nazwa]; if (!d) return null; const L = x => x[lang === 'en' ? 1 : 0], w = [], szer = Math.max(6, ...d.o.map(o => o[0].length)) + 3;
-    const op = pre => d.o.map(o => pre + o[0].padEnd(szer) + L(o.slice(1)));
+    const op = pre => d.o.map(o => CT.zawin(pre + o[0].padEnd(szer) + L(o.slice(1)), cols, pre.length + szer)), z = (t, kol) => CT.zawin(t, cols, kol);
     if (styl === 'man') {
-      w.push(nazwa.toUpperCase() + '(1)'.padEnd(20) + 'CappyTerminal', '', L(['NAZWA', 'NAME']), '       ' + nazwa + ' - ' + L(d.d), '', L(['SKŁADNIA', 'SYNOPSIS']), ...d.s.map(s => '       ' + s));
+      w.push(nazwa.toUpperCase() + '(1)'.padEnd(20) + 'CappyTerminal', '', L(['NAZWA', 'NAME']), z('       ' + nazwa + ' - ' + L(d.d), 7), '', L(['SKŁADNIA', 'SYNOPSIS']), ...d.s.map(s => z('       ' + s, 11)));
       if (d.o.length) w.push('', L(['OPCJE', 'OPTIONS']), ...op('       '));
-      w.push('', L(['PRZYKŁADY', 'EXAMPLES']), ...d.p.map(p => '       ' + p), '', L(['UWAGA', 'NOTE']), '       ' + L(['To skrót: wymienia tylko opcje, które zna symulator.', 'This is a short version: only options the simulator knows.']));
+      w.push('', L(['PRZYKŁADY', 'EXAMPLES']), ...d.p.map(p => z('       ' + p, 11)), '', L(['UWAGA', 'NOTE']), z('       ' + L(['To skrót: wymienia tylko opcje, które zna symulator.', 'This is a short version: only options the simulator knows.']), 7));
     } else if (os !== 'linux') {
-      w.push(L(d.d) + '.', '', ...d.s.map(s => s.replace(/^\S+/, x => x.toUpperCase())), ''); if (d.o.length) w.push(...op('  '), ''); w.push(L(['Przykłady:', 'Examples:']), ...d.p.map(p => '  ' + p));
+      w.push(z(L(d.d) + '.', 0), '', ...d.s.map(s => z(s.replace(/^\S+/, x => x.toUpperCase()), 6)), ''); if (d.o.length) w.push(...op('  '), ''); w.push(L(['Przykłady:', 'Examples:']), ...d.p.map(p => z('  ' + p, 6)));
     } else {
-      w.push(...d.s.map((s, i) => (i ? '  or:  ' : 'Usage: ') + s), L(d.d) + '.', ''); if (d.o.length) w.push(...op('  ')); w.push('', L(['Przykłady:', 'Examples:']), ...d.p.map(p => '  ' + p));
+      w.push(...d.s.map((s, i) => z((i ? '  or:  ' : 'Usage: ') + s, 7)), z(L(d.d) + '.', 0), ''); if (d.o.length) w.push(...op('  ')); w.push('', L(['Przykłady:', 'Examples:']), ...d.p.map(p => z('  ' + p, 6)));
     }
     return w.join('\n') + '\n';
   };

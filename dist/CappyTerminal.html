@@ -131,13 +131,12 @@ main:focus{outline:0}
 .m-podpis i{width:.5rem;height:.5rem;border-radius:50%;background:#4be39a}
 .kapi-pasek,.klawisze,.tylko-maly{display:none}
 .terminal{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--ekran);color:var(--e-tekst)}
-.t-ekran{flex:1;min-height:0;overflow:auto;padding:.7rem .9rem;font:calc(16px*var(--skala))/1.35 var(--mono);font-variant-ligatures:none;tab-size:8;overscroll-behavior:contain;scrollbar-color:#4a626e transparent;outline:0}
+.t-ekran{flex:1;min-height:0;overflow:auto;scrollbar-gutter:stable;padding:.7rem .9rem;font:calc(16px*var(--skala))/1.35 var(--mono);font-variant-ligatures:none;tab-size:8;overscroll-behavior:contain;scrollbar-color:#4a626e transparent;outline:0}
 .t-log,.nakladka pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-all}
 .t-miara{position:absolute;visibility:hidden;white-space:pre;pointer-events:none}
-.t-wiersz{position:relative}.t-znak{position:absolute;left:0;top:0;white-space:pre-wrap;word-break:break-all;pointer-events:none}
-.osobno .t-znak{position:static}
-.t-pole{display:block;width:100%;margin:0;margin-top:var(--gora,0);border:0;padding:0;outline:0;resize:none;overflow:hidden;background:none;color:#fff;caret-color:var(--zolty);caret-shape:block;text-indent:var(--wciecie);white-space:pre-wrap;word-break:break-all;overflow-wrap:anywhere;min-height:1lh}
-.k-wpis{color:#fff}.k-err{color:#ff9c92}.k-sym{color:#ffd564}.k-kat{color:#7fb8ff;font-weight:700}.k-obraz{color:#ec9ef0}.k-arch{color:#ff9c92}.k-traf{color:#ff8d80;font-weight:700}.k-plik,.k-nr{color:#79e2a6}.k-sep{color:#74d7dd}.k-ip{color:#ffd564}
+.t-wiersz{position:relative;display:flow-root}.t-wiersz[hidden]{display:none}.t-znak{position:absolute;left:0;top:0;white-space:break-spaces;line-break:anywhere;pointer-events:none}
+.t-pole{display:block;width:100%;margin:0;margin-top:var(--gora,0);border:0;padding:0;outline:0;resize:none;overflow:hidden;background:none;color:#fff;caret-color:var(--zolty);caret-shape:block;text-indent:var(--wciecie);white-space:break-spaces;line-break:anywhere;min-height:1lh}
+.k-wpis{color:#fff;white-space:break-spaces;line-break:anywhere}.k-err{color:#ff9c92}.k-sym{color:#ffd564}.k-kat{color:#7fb8ff;font-weight:700}.k-obraz{color:#ec9ef0}.k-arch{color:#ff9c92}.k-traf{color:#ff8d80;font-weight:700}.k-plik,.k-nr{color:#79e2a6}.k-sep{color:#74d7dd}.k-ip{color:#ffd564}
 .pr-u{color:#79e2a6;font-weight:700}.pr-r{color:#ff8d80}.pr-p{color:#7fb8ff;font-weight:700}
 .t-info{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem .8rem;background:#1d2f37;color:#ffe08a;padding:.4rem .9rem;font-size:.95rem}
 .t-info button,.n-dol button{min-height:2.2rem;padding:0 .8rem;border-radius:.35rem;background:#e6efee;color:#12232a;font:700 .9rem/1 var(--mono)}
@@ -576,18 +575,24 @@ table.wyniki{border-collapse:collapse;width:100%}.wyniki th,.wyniki td{text-alig
     const przecinek = () => { let v = przyp(); while (t[i] === ',') { i++; v = przyp(); } return v; }; if (!t.length) return 0; const v = przecinek(); if (i < t.length) throw { dzialanie: 'syntax', co: s }; return v;
   };
 
+  // Łamie długi wiersz całymi słowami; dalsze wiersze zaczynają się w kolumnie kol, równo z opisem. cols = 0: bez łamania (plik, potok).
+  CT.zawin = (t, cols, kol) => {
+    if (!cols || t.length <= cols) return t; if (cols - kol < 12) kol = Math.min(kol, 2); const w = []; let l = t.slice(0, kol), pusty = true;
+    for (let s of t.slice(kol).split(' ')) { if (!pusty && l.length + 1 + s.length > cols) { w.push(l); l = ' '.repeat(kol); pusty = true; } while (s.length > cols - l.length && pusty) { const n = cols - l.length; w.push(l + s.slice(0, n)); s = s.slice(n); l = ' '.repeat(kol); } l += (pusty ? '' : ' ') + s; pusty = false; }
+    w.push(l); return w.join('\n');
+  };
   // Strony pomocy powstają z opisów w pomoc.js, więc --help, man i /? zawsze zgadzają się z tym, co symulator umie.
-  CT.pomoc = (os, nazwa, lang, styl) => {
+  CT.pomoc = (os, nazwa, lang, styl, cols) => {
     const d = CT.OPISY[os][nazwa]; if (!d) return null; const L = x => x[lang === 'en' ? 1 : 0], w = [], szer = Math.max(6, ...d.o.map(o => o[0].length)) + 3;
-    const op = pre => d.o.map(o => pre + o[0].padEnd(szer) + L(o.slice(1)));
+    const op = pre => d.o.map(o => CT.zawin(pre + o[0].padEnd(szer) + L(o.slice(1)), cols, pre.length + szer)), z = (t, kol) => CT.zawin(t, cols, kol);
     if (styl === 'man') {
-      w.push(nazwa.toUpperCase() + '(1)'.padEnd(20) + 'CappyTerminal', '', L(['NAZWA', 'NAME']), '       ' + nazwa + ' - ' + L(d.d), '', L(['SKŁADNIA', 'SYNOPSIS']), ...d.s.map(s => '       ' + s));
+      w.push(nazwa.toUpperCase() + '(1)'.padEnd(20) + 'CappyTerminal', '', L(['NAZWA', 'NAME']), z('       ' + nazwa + ' - ' + L(d.d), 7), '', L(['SKŁADNIA', 'SYNOPSIS']), ...d.s.map(s => z('       ' + s, 11)));
       if (d.o.length) w.push('', L(['OPCJE', 'OPTIONS']), ...op('       '));
-      w.push('', L(['PRZYKŁADY', 'EXAMPLES']), ...d.p.map(p => '       ' + p), '', L(['UWAGA', 'NOTE']), '       ' + L(['To skrót: wymienia tylko opcje, które zna symulator.', 'This is a short version: only options the simulator knows.']));
+      w.push('', L(['PRZYKŁADY', 'EXAMPLES']), ...d.p.map(p => z('       ' + p, 11)), '', L(['UWAGA', 'NOTE']), z('       ' + L(['To skrót: wymienia tylko opcje, które zna symulator.', 'This is a short version: only options the simulator knows.']), 7));
     } else if (os !== 'linux') {
-      w.push(L(d.d) + '.', '', ...d.s.map(s => s.replace(/^\S+/, x => x.toUpperCase())), ''); if (d.o.length) w.push(...op('  '), ''); w.push(L(['Przykłady:', 'Examples:']), ...d.p.map(p => '  ' + p));
+      w.push(z(L(d.d) + '.', 0), '', ...d.s.map(s => z(s.replace(/^\S+/, x => x.toUpperCase()), 6)), ''); if (d.o.length) w.push(...op('  '), ''); w.push(L(['Przykłady:', 'Examples:']), ...d.p.map(p => z('  ' + p, 6)));
     } else {
-      w.push(...d.s.map((s, i) => (i ? '  or:  ' : 'Usage: ') + s), L(d.d) + '.', ''); if (d.o.length) w.push(...op('  ')); w.push('', L(['Przykłady:', 'Examples:']), ...d.p.map(p => '  ' + p));
+      w.push(...d.s.map((s, i) => z((i ? '  or:  ' : 'Usage: ') + s, 7)), z(L(d.d) + '.', 0), ''); if (d.o.length) w.push(...op('  ')); w.push('', L(['Przykłady:', 'Examples:']), ...d.p.map(p => z('  ' + p, 6)));
     }
     return w.join('\n') + '\n';
   };
@@ -1088,16 +1093,16 @@ table.wyniki{border-collapse:collapse;width:100%}.wyniki th,.wyniki td{text-alig
 
   // ---- pomoc
   def('man', function* (c) {
-    const o = opcje(c, ''); if (o.zle) return o.zle; const n = o.a[0]; if (!n) return c.err("What manual page do you want?\nFor example, try 'man man'."); const t = CT.pomoc('linux', n, c.env.lang, 'man'); if (!t) { c.err('No manual entry for ' + n); return 16; }
+    const o = opcje(c, ''); if (o.zle) return o.zle; const n = o.a[0]; if (!n) return c.err("What manual page do you want?\nFor example, try 'man man'."); const t = CT.pomoc('linux', n, c.env.lang, 'man', c.tty ? c.env.cols - 4 : 0); if (!t) { c.err('No manual entry for ' + n); return 16; }
     if (c.tty) yield { k: 'pager', t, n: 'man ' + n }; else c.out(t); return 0;
   });
   def('help', { wbud: 1 }, function* (c) {
-    if (c.args[0]) { const t = CT.pomoc('linux', c.args[0], c.env.lang); if (!t) return c.err("bash: help: no help topics match `" + c.args[0] + "'.  Try `help help' or `man -k " + c.args[0] + "' or `info " + c.args[0] + "'."); c.out(t); return 0; }
+    if (c.args[0]) { const t = CT.pomoc('linux', c.args[0], c.env.lang, '', c.tty ? c.env.cols : 0); if (!t) return c.err("bash: help: no help topics match `" + c.args[0] + "'.  Try `help help' or `man -k " + c.args[0] + "' or `info " + c.args[0] + "'."); c.out(t); return 0; }
     lista(c, 'linux'); return 0;
   });
-  function lista(c, os) { const O = CT.OPISY[os]; for (const n of Object.keys(O).sort()) { c.out((os !== 'linux' ? n.toUpperCase() : n).padEnd(15), 'nr'); c.ln(O[n].d[c.env.lang === 'en' ? 1 : 0]); } c.ln(CT.L(c.env.lang, '\nWięcej o komendzie: ', '\nMore about a command: ') + (os !== 'linux' ? 'dir /?' : 'man ls, ls --help')); }
+  function lista(c, os) { const O = CT.OPISY[os], cols = c.tty ? c.env.cols : 0; for (const n of Object.keys(O).sort()) { const p = (os !== 'linux' ? n.toUpperCase() : n).padEnd(15); c.out(p, 'nr'); c.ln(CT.zawin(p + O[n].d[c.env.lang === 'en' ? 1 : 0], cols, 15).slice(p.length)); } c.ln('\n' + CT.zawin(CT.L(c.env.lang, 'Więcej o komendzie: ', 'More about a command: ') + (os !== 'linux' ? 'dir /?' : 'man ls, ls --help'), cols, 0)); }
   CT.listaPomocy = lista; CT.linuxNarz = { opcje, sprobuj, ludzki, data, p2, MIES, DNI, tresc };
-  CT.dodajHelp = () => { const R = CT.REJ.linux; for (const n in R) if (!['echo', '[', 'test'].includes(n) && !R[n].hlp) { R[n].hlp = 1; const f = R[n].fn; R[n].fn = function* (c) { if (c.args.includes('--help')) { c.out(CT.pomoc('linux', R[n].nazwa, c.env.lang)); return 0; } return yield* f(c); }; } };
+  CT.dodajHelp = () => { const R = CT.REJ.linux; for (const n in R) if (!['echo', '[', 'test'].includes(n) && !R[n].hlp) { R[n].hlp = 1; const f = R[n].fn; R[n].fn = function* (c) { if (c.args.includes('--help')) { c.out(CT.pomoc('linux', R[n].nazwa, c.env.lang, '', c.tty ? c.env.cols : 0)); return 0; } return yield* f(c); }; } };
 })(globalThis.CT);
 </script>
 <script>
@@ -1273,13 +1278,13 @@ table.wyniki{border-collapse:collapse;width:100%}.wyniki th,.wyniki td{text-alig
   };
   C.plik = function* (c, r, wolane) {
     const o = r.seg[r.seg.length - 1], b = o.toLowerCase().replace(/\.(exe|com)$/, ''), R = rej(c.m); if (/\.(bat|cmd)$/i.test(o)) { yield* C.bat(c.sh, r.node.c, c.name, argi(c.raw), r.seg, wolane); c.bezEl = 1; return c.sh.kod; }
-    if (R[b] && !R[b].wbud) { c.name = b; c.kanon = R[b].nazwa; if (c.args.some(a => a.s && a.v === '/?')) { c.out(CT.pomoc(c.m.os, R[b].nazwa, c.env.lang)); return 0; } return yield* R[b].fn(c); }
+    if (R[b] && !R[b].wbud) { c.name = b; c.kanon = R[b].nazwa; if (c.args.some(a => a.s && a.v === '/?')) { c.out(CT.pomoc(c.m.os, R[b].nazwa, c.env.lang, '', c.tty ? c.env.cols : 0)); return 0; } return yield* R[b].fn(c); }
     c.limit('program', o); c.sym('„' + o + '” to plik na niby, nic się nie uruchomi.', '“' + o + '” is a pretend file, nothing will start.'); return 0;
   };
   C.wykonaj = function* (c, wolane) {
     const R = rej(c.m), n = c.e.klucz;
     if (/^[a-z]:$/i.test(c.name)) { if (c.name.toUpperCase() !== 'C:') return c.err(W.nodrive); return 0; }
-    const k = R[n]; if (k && k.wbud) { c.name = n; c.kanon = k.nazwa; if (c.args.some(a => a.s && a.v === '/?') && n !== 'echo') { c.out(CT.pomoc(c.m.os, k.nazwa, c.env.lang)); return 0; } if (k.bezEl) c.bezEl = 1; return yield* k.fn(c); }
+    const k = R[n]; if (k && k.wbud) { c.name = n; c.kanon = k.nazwa; if (c.args.some(a => a.s && a.v === '/?') && n !== 'echo') { c.out(CT.pomoc(c.m.os, k.nazwa, c.env.lang, '', c.tty ? c.env.cols : 0)); return 0; } if (k.bezEl) c.bezEl = 1; return yield* k.fn(c); }
     const r = C.znajdz(c.m, c.name); if (r) return yield* C.plik(c, r, wolane);
     c.sh.ev(k ? 'zlaSciezka' : 'nieznana', { name: c.name.toLowerCase() }); c.err("'" + c.name + "' is not recognized as an internal or external command,\noperable program or batch file."); return k ? 1 : 9009;
   };
@@ -1464,7 +1469,7 @@ table.wyniki{border-collapse:collapse;width:100%}.wyniki th,.wyniki td{text-alig
     if (c.args.length) { c.limit('flaga', c.args[0].v); c.err("ERROR: Invalid argument/option - '" + c.args[0].v + "'."); return c.err('Type "SYSTEMINFO /?" for usage.'); } const w = [['Host Name', c.m.host], ['OS Name', 'Microsoft Windows 11 Pro'], ['OS Version', c.m.ver.replace(/^.*Version ([\d.]+)\]$/, (x, v) => v.split('.').slice(0, 3).join('.') + ' N/A Build ' + v.split('.')[2])], ['OS Configuration', 'Standalone Workstation'], ['System Manufacturer', 'Kapibara Computers'], ['System Model', 'Bagno 3000'], ['System Type', 'x64-based PC'], ['Total Physical Memory', '16' + '\u00a0' + '384 MB'], ['Available Physical Memory', '9' + '\u00a0' + '120 MB'], ['Domain', 'WORKGROUP']]; c.ln(); for (const [a, b] of w) c.ln((a + ':').padEnd(27) + b); return 0;
   });
   def('fsutil', function* (c) {
-    const a = c.args.map(x => x.v.toLowerCase()), lista = (t, l) => { c.ln('---- ' + t + 'Commands Supported ----\n'); for (const [n, o] of l) c.ln(n.padEnd(18) + o); }, G = () => lista('', [['volume', 'Volume management']]), V = () => lista('VOLUME ', [['diskFree', 'Query the free space of a volume']]);
+    const a = c.args.map(x => x.v.toLowerCase()), lista = (t, l) => { c.ln('---- ' + t + 'Commands Supported ----\n'); for (const [n, o] of l) c.ln(CT.zawin(n.padEnd(18) + o, c.tty ? c.env.cols : 0, 18)); }, G = () => lista('', [['volume', 'Volume management']]), V = () => lista('VOLUME ', [['diskFree', 'Query the free space of a volume']]);
     if (!a[0]) { G(); return 0; } if (a[0] !== 'volume') { c.limit('flaga', c.args[0].v); c.ln(c.args[0].v + ' is an invalid parameter.'); G(); return 1; } if (!a[1]) { V(); return 0; } if (a[1] !== 'diskfree') { c.limit('flaga', c.args[1].v); c.ln(c.args[1].v + ' is an invalid parameter.'); V(); return 1; }
     if (!a[2]) { c.ln('Usage: fsutil volume diskFree <volume pathname>\n   Eg: fsutil volume diskFree C:'); return 0; } if (!/^c:\\?$/.test(a[2])) return c.err('Error 2: ' + W.nofile); const w = F.free(c.m) * 1024, r = c.m.disk.size * 1024, gb = x => ' (' + (x / 1024 ** 3).toFixed(1).replace('.', ',') + ' GB)', l = licz(r).length;
     c.ln('Total free bytes                : ' + licz(w).padStart(l) + gb(w)); c.ln('Total bytes                     : ' + licz(r) + gb(r)); c.ln('Total quota free bytes          : ' + licz(w).padStart(l) + gb(w)); return 0;
@@ -1488,7 +1493,7 @@ table.wyniki{border-collapse:collapse;width:100%}.wyniki th,.wyniki td{text-alig
     c.ln('\nEthernet adapter Ethernet:\n'); w('Connection-specific DNS Suffix  .', 'lan'); if (a) { w('Description . . . . . . . . . . .', 'Intel(R) Ethernet Connection'); w('Physical Address. . . . . . . . .', n.mac.toUpperCase().replace(/:/g, '-')); w('DHCP Enabled. . . . . . . . . . .', 'No'); w('Autoconfiguration Enabled . . . .', 'Yes'); }
     w('IPv4 Address. . . . . . . . . . .', n.ip + (a ? '(Preferred)' : ''), 'ip'); w('Subnet Mask . . . . . . . . . . .', n.mask); w('Default Gateway . . . . . . . . .', n.gw); if (a) w('DNS Servers . . . . . . . . . . .', n.gw); return 0;
   });
-  def('help', function* (c) { const n = c.args[0] && c.args[0].v.toLowerCase(); if (!n) { c.ln(CT.L(c.env.lang, 'Komendy, które zna ten symulator:', 'Commands this simulator knows:')); CT.listaPomocy(c, 'windows'); return 1; } const k = CT.REJ.windows[n], t = k && CT.pomoc('windows', k.nazwa, c.env.lang); if (!t) { c.ln('This command is not supported by the help utility.  Try "' + n + ' /?".'); return 0; } c.out(t); return 0; });
+  def('help', function* (c) { const n = c.args[0] && c.args[0].v.toLowerCase(); if (!n) { c.ln(CT.L(c.env.lang, 'Komendy, które zna ten symulator:', 'Commands this simulator knows:')); CT.listaPomocy(c, 'windows'); return 1; } const k = CT.REJ.windows[n], t = k && CT.pomoc('windows', k.nazwa, c.env.lang, '', c.tty ? c.env.cols : 0); if (!t) { c.ln('This command is not supported by the help utility.  Try "' + n + ' /?".'); return 0; } c.out(t); return 0; });
 })(globalThis.CT);
 </script>
 <script>
@@ -1932,7 +1937,7 @@ table.wyniki{border-collapse:collapse;width:100%}.wyniki th,.wyniki td{text-alig
   def('deltree', { niszczy: 1 }, function* (c) { const o = przel(c, ['y'], (s, v) => 'Invalid switch - ' + v.toUpperCase()); if (!o) return 1; if (!o.a.length) return c.err('Required parameter missing'); for (const p of o.a) { const z = /[*?]/.test(p) ? CT.zbiorWin(c, p, { ukryte: true }) : null, l = z ? z.l.map(x => z.seg.concat(x.n)) : [c.get(p)].filter(r => r.node).map(r => r.seg); if (!l.length) { c.err('File not found'); continue; } for (const s of l) { const x = F.walk(c.m, s).node; if (!o.f.y && (yield* pytaj(c, 'Delete ' + (x.d ? 'directory' : 'file') + ' "' + F.str(c.m, s).toLowerCase() + '"' + (x.d ? ' and all its subdirectories' : '') + '? [yn] ', 'yn')) === 'n') continue; c.ln('Deleting ' + F.str(c.m, s).toLowerCase() + '...'); if (!s.length) c.sh.ev('korzen', {}); c.put(s, null); } } return 0; });
   def('label', wb, function* (c) { const n = c.raw.trim(); if (!n) return yield* WR.vol.fn(c); c.m = { ...c.m, disk: { ...c.m.disk, label: n.toUpperCase().slice(0, 11) } }; return 0; });
   def('prompt', wb, function* (c) { c.m = { ...c.m, znak: c.raw.trim() || '$n$g' }; return 0; });
-  def('help', function* (c) { const n = c.args[0] && c.args[0].v.toLowerCase(), k = n && R[n], t = k && CT.pomoc('dos', k.nazwa, c.env.lang); if (n) { if (!t) return c.err('Help not available for this command.'); c.out(t); return 0; } CT.listaPomocy(c, 'dos'); return 0; });
+  def('help', function* (c) { const n = c.args[0] && c.args[0].v.toLowerCase(), k = n && R[n], t = k && CT.pomoc('dos', k.nazwa, c.env.lang, '', c.tty ? c.env.cols : 0); if (n) { if (!t) return c.err('Help not available for this command.'); c.out(t); return 0; } CT.listaPomocy(c, 'dos'); return 0; });
   // CAPPY.COM: mała niespodzianka z epoki
   def('cappy', function* (c) { c.ln('\n      ___________\n  ___/  o        \\__\n (___             _ \\\n   |_____________/ | |\n     ||  ||   ||  ||\n\n  CAPPY.COM  (C) 1991 KAPIBAROWO\n'); return 0; });
   const W = CT.OPISY.windows, D = CT.OPISY.dos = {}; for (const n in R) { const z = R[n].nazwa; if (W[z]) D[z] = W[z]; } const k = (pl, en, s, o, p) => ({ d: [pl, en], s: [].concat(s), o: o || [], p: [].concat(p) });
@@ -2790,7 +2795,8 @@ table.wyniki{border-collapse:collapse;width:100%}.wyniki th,.wyniki td{text-alig
     wDol() { this.ekran.scrollTop = this.ekran.scrollHeight; }
     czysc() { this.log.textContent = ''; this.koniecTxt = ''; }
     znakZachety() { const p = CT.prompt(this.m); if (typeof p === 'string') return [[p, 'pr-w']]; return [[p.u, 'pr-u' + (this.m.user === 'root' ? ' pr-r' : '')], [':', ''], [p.p, 'pr-p'], [this.m.user === 'root' ? '# ' : '$ ', '']]; }
-    ustawZnak(cz) { this.zn = cz; this.znak.replaceChildren(...cz.map(([t, k]) => h('span', k ? { class: k } : {}, t))); const s = cz.map(c => c[0]).join(''), ost = s.slice(s.lastIndexOf('\n') + 1), dl = [...ost].length, osobno = dl > this.wymiary().cols * .62; this.wiersz.classList.toggle('osobno', osobno); this.wiersz.style.setProperty('--wciecie', osobno ? 0 : dl + 'ch'); this.wiersz.style.setProperty('--gora', (osobno ? 0 : s.split('\n').length - 1) + 'lh'); this.dopasuj(); }
+    // wpisywanie zaczyna się zaraz za znakiem zachęty; długi znak zachęty zawija się na krawędzi jak w prawdziwym terminalu
+    ustawZnak(cz) { this.zn = cz; this.znak.replaceChildren(...cz.map(([t, k]) => h('span', k ? { class: k } : {}, t))); const st = getComputedStyle(this.ekran), kol = Math.max(1, Math.floor((this.ekran.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight)) / (this.miara.getBoundingClientRect().width / 50 || 8) + .01)), dl = cz.map(c => c[0]).join('').split('\n').map(x => [...x].length), ost = dl.pop(); this.wiersz.style.setProperty('--wciecie', ost % kol + 'ch'); this.wiersz.style.setProperty('--gora', dl.reduce((a, n) => a + Math.max(1, Math.ceil(n / kol)), Math.floor(ost / kol)) + 'lh'); this.dopasuj(); }
     dopasuj() { this.pole.style.height = 'auto'; this.pole.style.height = this.pole.scrollHeight + 'px'; if (this.ekran.scrollHeight - this.ekran.scrollTop - this.ekran.clientHeight < 60) this.wDol(); }
     utrwal(t) { for (const [x, k] of this.zn || []) this.pisz(x, k); this.pisz(t + '\n', 'wpis'); }
     wstep(linie) { for (const l of linie) this.pisz(l + '\n'); }
@@ -2974,7 +2980,7 @@ table.wyniki{border-collapse:collapse;width:100%}.wyniki th,.wyniki td{text-alig
     // ---- złożenie
     pasekKapi.append(h('span.k-mini', {}, (() => { const k = CT.kapi(''); k.el.firstElementChild.setAttribute('aria-hidden', 'true'); return k.el; })()), wskaznik, h('span.k-tekst'));
     const el = h('div.stanowisko.os-' + o.os + (bezCelow ? '.piaskownica' : ''), {}, naglowek, h('main.s-srodek', { tabindex: -1 }, h('section.monitor', { 'aria-label': 'Terminal' }, pasekKapi, h('div.m-ekran'), wyj, h('div.m-podpis', { 'aria-hidden': 'true' }, h('i'), o.os === 'dos' ? 'KAPIBAROWO 1991' : 'KAPIBAROWO')), panel));
-    const zmianaRozm = () => { if (!T) return; const ek = el.querySelector('.m-ekran'); if (o.os === 'dos') { const w = ek.clientWidth - 26, wy = ek.clientHeight - 22, f = U.telefon() && w < 560 ? 13 * (P.skala || 1) : Math.max(5, Math.min(w / 80 / .6, wy / 25 / 1.25)); T.el.style.setProperty('--dos', f.toFixed(2) + 'px'); } if (T.stan === 'gotowe') T.ustawZnak(T.znakZachety()); T.wDol(); }; addEventListener('resize', zmianaRozm);
+    const zmianaRozm = () => { if (!T) return; const ek = el.querySelector('.m-ekran'); if (o.os === 'dos') { const w = ek.clientWidth - 26, wy = ek.clientHeight - 22, f = U.telefon() && w < 560 ? 13 * (P.skala || 1) : Math.max(5, Math.min(w / 80 / .6, wy / 25 / 1.25)); T.el.style.setProperty('--dos', f.toFixed(2) + 'px'); } if (T.stan === 'gotowe') T.ustawZnak(T.znakZachety()); else if (T.zn && !T.wiersz.hidden) T.ustawZnak(T.zn); T.wDol(); }; addEventListener('resize', zmianaRozm);
     const posprzataj = () => { clearInterval(tyk); clearInterval(mowaT); removeEventListener('resize', zmianaRozm); document.body.classList.remove('przewija', 'alarm', 'sukces'); if (T.nakl) T.nakl(); s = null; };
     T = new CT.Terminal({ sesja: () => s, poKomendzie: po, pisze: t => { doWyj = t; pokazWyj(); }, start: () => {} }); el.querySelector('.m-ekran').append(T.el); el.querySelector('.monitor').append(T.pasek());
     return { el, get s() { return s; }, T, powiedz, arkusz, odNowa, odswiez, wyjdz: posprzataj, start() { zmianaRozm(); ustawT(); if (z0) T.komunikat(L('Wracasz do zapisanego stanu. „Zacznij od nowa” przywróci początek.', 'You are back in the saved state. “Start again” brings back the beginning.')); T.wznow(); pokaz('kapi'); if (o.nowaSesja) o.nowaSesja(s, !!z0); rysujCele(); pokazWyj(); if (s.koniec) { powiedz([s.x.koniec], 'spokoj', o.koniec ? [].concat(o.koniec(s, null) || []) : []); } else powiedz(bilet(), 'mowi'); if (!U.telefon()) T.skup(); if (o.zmiana) o.zmiana(s); } };
