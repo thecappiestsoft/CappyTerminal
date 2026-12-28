@@ -1,0 +1,377 @@
+// Polecenia porównywane z Git Bash. Poza listą zostały opcje i zapisy, których symulator celowo nie zna.
+ls
+ls -l
+ls -a
+ls -la docs
+ls -R
+ls -lR docs
+ls docs nic
+ls a.txt docs
+ls -l a.txt
+ls brak
+ls brak a.txt
+ls -z
+ls --foo
+ls *.jpg
+ls *.zzz
+ls IMG_?.jpg
+ls -a nic
+ls -l docs a.txt
+ls "moje pliki"
+ls moje pliki
+ls | sort
+ls -l *.jpg
+ls -Ra docs
+pwd
+cd docs; pwd
+cd brak
+cd a.txt
+cd docs nic
+cd; pwd
+cd ~; pwd
+cd docs; cd -; pwd
+cd ''
+cd -x
+mkdir nowy
+mkdir docs
+mkdir a.txt
+mkdir a/b/c
+mkdir -p a/b/c && ls -R a
+mkdir -p docs
+mkdir
+mkdir -z x
+mkdir a b nic
+mkdir a.txt/x
+mkdir -p a.txt/x
+touch x y; ls
+touch
+touch zzz/x
+touch -z x
+touch docs
+cp a.txt docs
+cp a.txt docs/raport.txt; cat docs/raport.txt
+cp a.txt
+cp
+cp brak x
+cp docs nowy
+cp -r docs nowy; ls -R nowy
+cp -r docs nic; ls -R nic
+cp a.txt zzz/x
+cp a.txt b.log c
+cp a.txt b.log dane.csv
+cp a.txt b.log nic; ls nic
+cp a.txt a.txt
+cp -r docs docs
+cp -z a b
+cp *.jpg nic; ls nic
+cp a.txt zzz/
+cp docs a.txt nic; ls nic
+cp -r docs a.txt
+cp -r docs docs/stare
+mv a.txt b.txt; ls
+mv a.txt docs; ls docs
+mv a.txt
+mv
+mv brak x
+mv docs nic; ls nic
+mv docs papiery; ls
+mv docs docs
+mv docs docs/stare
+mv a.txt a.txt
+mv a.txt zzz/x
+mv a.txt b.log c
+mv a.txt b.log dane.csv
+mv a.txt brak nic; ls nic
+mv -z a b
+mv docs a.txt
+mv *.jpg nic; ls
+mv *.zzz nic
+mv a.txt zzz/
+rm a.txt; ls
+rm brak
+rm -f brak
+rm docs
+rm -r docs; ls
+rm -rf docs brak; ls
+rm
+rm -f
+rm -z a
+rm nic
+rm *.jpg; ls
+rm a.txt brak docs; ls
+rm -r .
+rm -r ..
+rm --foo x
+rmdir nic; ls
+rmdir docs
+rmdir brak
+rmdir a.txt
+rmdir
+rmdir -z x
+rmdir docs/stare nic
+cat a.txt
+cat a.txt pusty.txt b.log
+cat brak
+cat docs
+cat a.txt brak docs
+cat < a.txt
+cat -z a.txt
+cat a.txt | cat
+cat a.txt docs/raport.txt > x; cat x
+cat < brak
+cat "moje pliki/x.txt"
+cat moje\ pliki/x.txt
+cat .ukryty
+head liczby.txt
+head -n 3 liczby.txt
+head -3 liczby.txt
+head -n3 liczby.txt
+head -n x liczby.txt
+head a.txt b.log
+head brak
+head docs
+head -n
+tail liczby.txt
+tail -n 3 liczby.txt
+tail -2 liczby.txt
+tail -n +13 liczby.txt
+tail a.txt b.log
+tail brak
+tail docs
+cat liczby.txt | head -n 1
+cat liczby.txt | tail -n 1
+less a.txt
+less brak
+less docs
+echo a b   c
+echo "a   b"
+echo -n a
+echo 'a $HOME' "$BRAK" \*
+echo *
+echo *.jpg
+echo "*.jpg"
+echo $HOME/x
+echo ${HOME}x
+echo a > x; cat x
+echo a >> a.txt; cat a.txt
+echo a > zzz/x
+echo a > docs
+echo a > ""
+find
+find .
+find docs
+find docs -name "*.txt"
+find . -name "*.txt"
+find . -name *.log
+find . -name *.txt
+find -name "r?.txt"
+find brak
+find . -foo
+find . -name
+find . -name RAPORT.txt
+find a.txt
+find docs nic -name "*"
+find -name "*.jpg" | sort
+grep ala a.txt
+grep -i MA a.txt
+grep -n ma a.txt
+grep -in ma a.txt
+grep -r ala .
+grep -r ala docs
+grep -r ala
+grep -rn ala docs a.txt
+grep -ri error
+grep ala a.txt b.log docs/raport.txt
+grep ala *
+grep ala docs
+grep x brak
+grep
+grep ala < a.txt
+grep --foo a a.txt
+grep zzz a.txt
+grep "ma kota" a.txt
+grep '^ala' a.txt
+grep 'a$' a.txt
+grep 'a.a' a.txt
+grep '[Zz]e' a.txt
+cat b.log | grep -i error | wc -l
+grep ala a.txt brak
+wc a.txt
+wc a.txt b.log
+wc -l a.txt
+wc -w a.txt
+wc -c a.txt
+wc -lw a.txt
+cat a.txt | wc
+cat a.txt | wc -l
+wc brak
+wc docs
+wc -z a.txt
+wc < a.txt
+wc IMG_1.jpg a.txt
+wc -l *.txt
+sort a.txt
+sort -r a.txt
+sort -n dane.csv
+sort -u dane.csv
+sort a.txt b.log
+sort brak
+sort docs
+sort < a.txt
+sort liczby.txt
+sort -n liczby.txt
+sort dane.csv | uniq
+sort dane.csv | uniq -c
+uniq dane.csv
+uniq brak
+uniq -y a.txt
+uniq docs
+cut -d ';' -f 1 dane.csv
+cut -d';' -f1,3 dane.csv
+cut -d ';' -f 2- dane.csv
+cut -c 1-3 a.txt
+cut -c 2 a.txt
+cut a.txt
+cut -f 1 a.txt
+cut -d ';;' -f 1 dane.csv
+cut -d ';' dane.csv
+cut -f 1 brak
+cut -y a.txt
+cut
+cut -f x a.txt
+cut -c 0 a.txt
+cut -c1 docs
+whoami x
+whoami -z
+date -z
+date x
+du brak
+du -z
+df -z
+df -h brak
+foo
+foo bar | cat
+./foo
+/zzz
+nic
+docs
+| ls
+ls > 
+ls || echo b
+cat brak || echo b
+cat brak && echo b
+; ls
+&& ls
+echo a > x > y; ls
+> x; ls
+echo "a
+echo 'a
+echo a # komentarz
+echo a#b
+echo $?
+cat brak; echo $?
+echo a | grep b; echo $?
+foo; echo $?
+echo a;echo b
+echo ~
+echo ~/x
+echo "~"
+echo ~kapibara
+ls [ab]*
+ls )
+echo a >x>>x; cat x
+nano -z9
+echo hi | cat - a.txt
+ls -l -a -R docs/stare
+ls -1
+ls -h
+ls -- -x
+history -z
+history x
+help zzz
+// zmienne, pętle, warunki, skrypty
+X=5; echo $X ${X}a "$X" '$X'
+X='a  b'; echo $X; echo "$X"
+X=1 env | grep ^X=
+echo ${BRAK:-domyslnie} ${#HOME} | cut -c 1-11
+X=$(ls | wc -l); echo $X
+echo `echo a b`
+echo $((2+3*4)) $((7/2)) $((2**5)) $((7%3))
+i=3; echo $((i*2)) $((i++)) $i
+echo $((1/0))
+for f in *.txt; do echo "plik $f"; done
+for i in 1 2 3; do echo $i; done | sort -r
+for i in {1..4}; do echo -n $i; done; echo
+echo {a,b,c}.txt
+for x in; do echo a; done; echo $?
+i=0; while [ $i -lt 3 ]; do echo $i; i=$((i+1)); done
+while read a b; do echo "$b/$a"; done < a.txt
+if [ -f a.txt ]; then echo jest; else echo nie; fi
+if [ -d a.txt ]; then echo kat; elif [ -e docs ]; then echo docs; fi
+if grep -q x a.txt; then echo a; fi
+if true; then echo a
+for i in 1 2; do
+done
+for i in 1; do echo a; fi
+[ 1 -eq 1 ]; echo $?
+[ a = b ]; echo $?
+[ a -eq 1 ]
+[ -z "" ] && echo pusty
+[ -n "" ] || echo pusty
+[ 1 -eq 1
+[ a b c d ]
+! true; echo $?
+true && echo a || echo b
+false && echo a || echo b
+{ echo a; echo b; } | wc -l
+(cd docs && ls); ls | head -n 1
+echo a 2>/dev/null; cat brak 2>/dev/null; echo $?
+cat brak 2>&1 | wc -l
+ls brak a.txt > o.txt 2>&1; cat o.txt
+cat <<<"raz dwa"
+seq 3
+seq 2 5
+seq 10 -3 1
+seq
+seq a
+printf '%s-%03d\n' a 7 b 12
+printf 'a\tb\n'
+echo -e 'a\nb'
+export X=7; bash -c 'echo $X'
+X=7; bash -c 'echo [$X]'
+export 1a=2
+unset HOME; echo [$HOME]
+type cd
+type brakbrak
+source brak
+bash brak.sh
+exit 3
+break
+echo a | tee o.txt | cat - o.txt
+echo x >> a.txt; tail -n 1 a.txt
+ls *.jpg | xargs -n 1 echo plik
+sed 's/ala/ola/' a.txt
+sed 's/a/o/g' a.txt
+sed -i 's/ala/ola/' a.txt; cat a.txt
+sed 's/a' a.txt
+sed 's/x/y/' brak
+[echo "skrypt $0 $1 $#"¶echo "$@"] bash t.sh a "b c"
+[for x in "$@"; do¶  echo "[$x]"¶done] bash t.sh a "b c"
+[#!/bin/bash¶# komentarz¶X=1¶cd docs¶echo $X] bash t.sh; echo "[$X]"; ls | head -n 1
+[X=5¶cd docs] source t.sh; echo $X; ls
+[echo a¶brakkomendy¶echo b] bash t.sh
+[echo a¶exit 4¶echo b] bash t.sh; echo $?
+[echo a¶for i in 1 2; do¶echo $i] bash t.sh
+[if [ $# -eq 0 ]; then¶  echo brak¶  exit 1¶fi¶echo ok] bash t.sh; bash t.sh x
+[shift¶echo $1 $#] bash t.sh a b c
+[for i in 1 2 3; do¶[ $i = 2 ] && continue¶echo $i¶done] bash t.sh
+[for i in 1 2 3; do¶[ $i = 2 ] && break¶echo $i¶done] bash t.sh
+[cat <<KON¶hej $1¶'x'¶KON¶echo po] bash t.sh ala
+[cat <<'KON'¶hej $1¶KON] bash t.sh ala
+[cat brak.txt] bash t.sh
+[echo $(( $1 + $2 ))] bash t.sh 2 3
+grep -v ala a.txt
+grep -c ala a.txt b.log
+grep -l ala *.txt
+grep -ci ERROR b.log
+grep -vn ala a.txt

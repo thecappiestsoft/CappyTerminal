@@ -1,0 +1,52 @@
+/* Kapi: miny przełącza data-mina, płynny ruch robią przejścia i spokojne pętle */
+.kapi{display:block;width:100%;height:100%;overflow:visible}
+.kapi g,.kapi path{transform-box:view-box}
+.kapi .k-glowa{transform-origin:200px 120px;transition:transform .45s cubic-bezier(.3,1.3,.5,1)}
+.kapi .k-calosc{transform-origin:220px 210px;transition:transform .5s cubic-bezier(.3,1.3,.5,1)}
+.kapi .k-ucho{transform-origin:198px 46px;transition:transform .3s}
+.kapi .k-ucho2{transform-origin:182px 40px}
+.kapi .k-lapa{transition:transform .4s cubic-bezier(.3,1.4,.5,1)}
+.kapi .k-brew{transform-origin:130px 56px;transition:transform .3s}
+.kapi .k-oko-w,.kapi .k-oko-r,.kapi .k-oko-x,.kapi .k-usta-o,.kapi .k-znak,.kapi .k-gwiazdki{opacity:0}
+.kapi .k-grzbiet{transition:opacity .25s}.kapi[data-mina=mdleje] .k-grzbiet{opacity:0}
+.kapi .k-powieka{transform:scaleY(0);transform-origin:131px 62px}
+.kapi[data-mina=radosc] .k-oko-n,.kapi[data-mina=wow] .k-oko-n,.kapi[data-mina=szok] .k-oko-n,.kapi[data-mina=mdleje] .k-oko-n{opacity:0}
+.kapi[data-mina=radosc] .k-oko-r,.kapi[data-mina=wow] .k-oko-w,.kapi[data-mina=szok] .k-oko-w,.kapi[data-mina=mdleje] .k-oko-x{opacity:1}
+.kapi[data-mina=radosc] .k-usta-o,.kapi[data-mina=wow] .k-usta-o,.kapi[data-mina=szok] .k-usta-o{opacity:1}
+.kapi[data-mina=radosc] .k-usta-n,.kapi[data-mina=wow] .k-usta-n,.kapi[data-mina=szok] .k-usta-n{opacity:0}
+.kapi[data-mina=radosc] .k-glowa{transform:rotate(7deg) translateY(-6px)}
+.kapi[data-mina=radosc] .k-lapa1{transform:translate(-14px,-34px) rotate(-14deg);transform-origin:174px 210px}
+.kapi[data-mina=wow] .k-glowa{transform:translate(4px,-10px) rotate(4deg)}
+.kapi[data-mina=wow] .k-gwiazdki{opacity:1}
+.kapi[data-mina=wow] .k-brew,.kapi[data-mina=szok] .k-brew{transform:translateY(-9px)}
+.kapi[data-mina=szok] .k-glowa{transform:translate(6px,-4px) rotate(4deg)}
+.kapi[data-mina=szok] .k-ucho{transform:rotate(26deg)}
+.kapi[data-mina=mysli] .k-glowa{transform:rotate(9deg)}
+.kapi[data-mina=mysli] .k-brew{transform:rotate(-14deg) translateY(-3px)}
+.kapi[data-mina=mysli] .k-znak{opacity:1}
+.kapi[data-mina=mdleje] .k-calosc{transform:translate(-6px,26px) rotate(-4deg)}
+.kapi[data-mina=mdleje] .k-glowa{transform:translate(-2px,22px) rotate(-13deg)}
+.kapi[data-mina=mdleje] .k-ucho{transform:rotate(-34deg)}
+.kapi[data-mina=mdleje] .k-lapa1{transform:translateX(-36px)}
+@media (prefers-reduced-motion:no-preference){
+.ruch .kapi .k-tulow{animation:k-oddech 4.2s ease-in-out infinite;transform-origin:220px 214px}
+.ruch .kapi .k-powieka{animation:k-mrug 5.3s infinite}
+.ruch .kapi .k-ucho{animation:k-strzyg 7.1s ease-in-out infinite}
+.ruch .kapi .k-plakietka{animation:k-buja 4.2s ease-in-out infinite;transform-origin:184px 172px}
+.ruch .kapi.mowi .k-usta-n{animation:k-mowa .26s ease-in-out infinite alternate;transform-origin:110px 122px}
+.ruch .kapi.mowi .k-glowa{animation:k-kiwa 1.1s ease-in-out infinite alternate}
+.ruch .kapi[data-mina=radosc] .k-calosc{animation:k-hop .5s cubic-bezier(.3,0,.4,1) 3 alternate}
+.ruch .kapi[data-mina=szok] .k-calosc{animation:k-drzy .09s linear 8 alternate}
+.ruch .kapi[data-mina=wow] .k-gwiazdki path{animation:k-blysk .8s ease-in-out infinite alternate}
+.ruch .kapi[data-mina=wow] .k-gwiazdki path+path{animation-delay:.35s}
+.ruch .kapi[data-mina=mdleje] .k-ucho,.ruch .kapi[data-mina=szok] .k-ucho{animation:none}
+}
+@keyframes k-oddech{50%{transform:scale(1.012,1.022)}}
+@keyframes k-mrug{0%,94%,100%{transform:scaleY(0)}96.5%,97.5%{transform:scaleY(1)}}
+@keyframes k-strzyg{0%,88%,94%,100%{transform:none}91%{transform:rotate(-13deg)}97%{transform:rotate(-7deg)}}
+@keyframes k-buja{50%{transform:rotate(5deg)}}
+@keyframes k-mowa{to{transform:rotate(-5deg) translateY(2px)}}
+@keyframes k-kiwa{to{transform:rotate(3.5deg) translateY(-2px)}}
+@keyframes k-hop{to{transform:translateY(-10px)}}
+@keyframes k-drzy{to{transform:translateX(5px)}}
+@keyframes k-blysk{from{opacity:.25}}

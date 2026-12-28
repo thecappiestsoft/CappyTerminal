@@ -1,0 +1,5 @@
+'use strict';
+// Ikona aplikacji to głowa Kapi z animacji na tle ekranu terminala: node tools/ikona.js [kolor tła]
+require('../src/js/kapi.js'); const fs = require('fs'), path = require('path');
+const tlo = process.argv[2] || '#1f8a5b', g = globalThis.CT.KAPI_GLOWA.replace(/<g class="k-(oko k-oko-w|usta k-usta-o)">[^]*?<\/g>/g, '').replace(/<path class="k-(oko k-oko-r|oko k-oko-x)"[^>]*>/g, '').replace(/<path class="k-powieka"[^>]*>/, '').replace(/ class="[^"]*"/g, '').replace(/>\s+</g, '><').trim();
+fs.writeFileSync(path.join(__dirname, '..', 'icon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><clipPath id="a"><rect width="256" height="256" rx="52"/></clipPath></defs><g clip-path="url(#a)"><path fill="${tlo}" d="M0 0h256v256H0z"/><path fill="#122026" d="M0 190h256v66H0z"/><path d="M34 208l18 14-18 14M66 238h40" fill="none" stroke="#ffd23f" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-20 8) scale(1.2)"><path d="M172 74C178 52 194 44 214 52 242 63 262 86 274 112L280 156H140Z" fill="#a0683a"/>${g}</g></g></svg>\n`);

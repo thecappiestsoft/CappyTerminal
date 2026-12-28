@@ -1,0 +1,382 @@
+// Polecenia porównywane z prawdziwym cmd.
+"foo bar"
+&& echo a
+> x.txt
+c:
+cd
+cd "" & cd
+cd "moje pliki" & cd
+cd ... & cd
+cd /d docs & cd
+cd /q
+cd DOCS & cd
+cd \ & cd
+cd a.txt
+cd docs & cd
+cd docs brak
+cd docs/stare & cd
+cd moje pliki & cd
+cd q:
+cd zzz
+cd..
+chdir
+copy
+copy *.jpg docs
+copy *.zzz nic
+copy /-y *.jpg nic
+copy /-y a.txt docs\raport.txt <<< n
+copy /-y a.txt docs\raport.txt <<< zle\ny
+copy /q a.txt x
+copy /y a.txt docs\raport.txt
+copy a.txt
+copy a.txt a.txt
+copy a.txt b.log c d
+copy a.txt docs
+copy a.txt docs\
+copy a.txt docs\raport.txt <<< n\n
+copy a.txt docs\raport.txt <<< y\n
+copy a.txt nul
+copy a.txt x.txt
+copy a.txt zzz\
+copy a.txt zzz\x.txt
+copy a.txt+b.log c.txt
+copy brak.txt x
+copy docs docs
+copy docs docs\stare
+copy docs kopia
+copy docs nic
+copy docs/raport.txt x
+copy nic docs
+copy nul nowy.txt & dir /b nowy.txt
+del
+del *.* <<< n\n
+del *.jpg
+del *.zzz
+del /q *.*
+del /s *.log
+del /s /q *.*
+del /s /q docs
+del /s brak.txt
+del /z a.txt
+del a.txt
+del a.txt brak.txt
+del brak.txt
+del docs <<< n\n
+del docs <<< y\n
+del docs/raport.txt
+del nic <<< n\n
+del nic <<< zle\nn
+del ukryty.txt
+del zzz\x.txt
+dir
+dir "moje pliki"
+dir *
+dir *.jpg
+dir *.zzz
+dir .
+dir /a
+dir /a /b
+dir /a docs\stare
+dir /b
+dir /b /s nic
+dir /b brak
+dir /b | find "txt"
+dir /b | sort
+dir /q9
+dir /s *.log
+dir /s *.zzz
+dir /s /b *.txt
+dir /s /b | find /c "txt"
+dir /s docs
+dir /s docs\*
+dir /w9
+dir IMG_?.jpg
+dir a.txt
+dir brak
+dir c:docs
+dir docs
+dir docs /s /b
+dir docs a.txt
+dir docs*
+dir docs/stare
+dir docs\stare\..
+dir moje pliki
+dir q:
+dir zzz\x
+dir/b
+echo
+echo   a
+echo "a > b
+echo "abc" def
+echo a & echo b
+echo a &&
+echo a && echo b
+echo a > nic\q.txt & type nic\q.txt
+echo a > x.txt > y.txt & dir /b
+echo a ^> b
+echo a> docs
+echo a>>docs
+echo a>x.txt&type x.txt
+echo a>zzz\q.txt
+echo a|sort
+echo b>>a.txt & type a.txt
+echo.
+echo;a
+erase a.txt
+find
+find "ala" *.txt
+find "ala" a.txt
+find "ala" a.txt pusty.txt
+find "ala" docs
+find "ala"docs\raport.txt
+find "x" brak.txt
+find "zzz" a.txt
+find /c "ma" a.txt
+find /c /v "" a.txt b.log
+find /i "ma" a.txt
+find /n "ma" a.txt
+find /q "a" a.txt
+find /v "ma" a.txt
+find ala a.txt
+findstr
+findstr "^ala" a.txt
+findstr "a.a" a.txt
+findstr "ma kota" a.txt
+findstr /c:"ma kota" a.txt
+findstr /i "ma" a.txt
+findstr /i /n "ma" *.txt
+findstr /i error *.log | sort
+findstr /in ma a.txt
+findstr /n "ma" a.txt
+findstr /s /i "ala" *.*
+findstr /s /n ala *.txt
+findstr /s ala *.txt
+findstr ala
+findstr ala a.txt
+findstr x brak.txt
+findstr zzz a.txt
+foo
+foo bar | sort
+help xyz
+hostname /x
+hostname x
+ls
+md q
+mkdir
+mkdir "a b"
+mkdir /p x
+mkdir a b
+mkdir a.txt
+mkdir a?b
+mkdir docs/x
+mkdir docs\stare\nowe & dir /b docs\stare
+mkdir nic
+mkdir nowy
+mkdir nowy nic
+mkdir x\y\z
+more < a.txt
+more a.txt
+more brak.txt
+more docs
+more liczby.txt
+move
+move *.jpg nic
+move *.zzz nic
+move /-y a.txt docs\raport.txt <<< n
+move /q a.txt b
+move /y a.txt docs\raport.txt
+move a.txt
+move a.txt c.txt
+move a.txt docs
+move a.txt docs\raport.txt <<< n
+move a.txt docs\raport.txt <<< y
+move a.txt zzz\x
+move brak x
+move docs docs\stare
+move docs nic
+move docs papiery
+move moje pliki nic
+q:
+rd nic
+ren
+ren *.txt *.bak
+ren *.zzz *.a
+ren /q a b
+ren a.txt
+ren a.txt b.log
+ren a.txt b.txt
+ren a.txt nic\b
+ren brak x
+ren docs papiery
+rmdir
+rmdir *
+rmdir /s /q docs
+rmdir /s brak <<< y\n
+rmdir /s docs <<< n\n
+rmdir /s docs <<< y\n
+rmdir /x nic
+rmdir a.txt
+rmdir brak
+rmdir docs
+rmdir docs nic
+rmdir docs\stare nic
+rmdir nic
+sort /r a.txt
+sort < a.txt
+sort < a.txt > x.txt & type x.txt
+sort < brak.txt
+sort >
+sort a.txt
+sort brak.txt
+sort dane.csv
+tree
+tree /f
+tree /x
+tree a.txt
+tree docs /f
+tree docs nic
+tree nic
+tree zzz
+type
+type "docs\raport.txt" "a.txt"
+type "moje pliki\x.txt"
+type *.log
+type *.zzz
+type < brak.txt
+type a.txt > x.txt & type x.txt
+type a.txt brak.txt
+type a.txt docs\raport.txt
+type a.txt |
+type a.txt | find "ala"
+type a.txt | find /c "ala"
+type a.txt | find /n /i "MA"
+type a.txt | sort
+type b.log | findstr /i error
+type brak && echo b
+type brak || echo b
+type brak.txt
+type docs
+type docs/raport.txt
+type liczby.txt | find /c /v ""
+type moje pliki\x.txt
+type nul
+type nul > n.txt & dir n.txt
+type q:\x
+whoami /x
+whoami x
+xcopy
+xcopy *.jpg nic
+xcopy /q9 a.txt nic
+xcopy a.txt docs\raport.txt /y
+xcopy a.txt docs\raport.txt <<< n
+xcopy a.txt nic
+xcopy a.txt nic\nowy.txt <<< F
+xcopy brak x
+xcopy docs docs\stare /s
+xcopy docs nic
+xcopy docs nic /s
+xcopy docs nowy /e /i
+xcopy docs nowy /s /i
+xcopy docs nowy <<< D
+xcopy docs\*.* nic /s
+xcopy nic docs\stare
+| sort
+// atrybuty, zmienne, pętle, warunki
+attrib
+attrib a.txt
+~ attrib +r a.txt & del a.txt & dir /b a.txt & attrib a.txt
+attrib +r a.txt & del /f a.txt & dir /b a.txt
+attrib +r a.txt & echo x> a.txt
+attrib +r a.txt & copy /y b.log a.txt
+attrib +h b.log & dir /b & del b.log
+attrib ukryty.txt
+attrib -h ukryty.txt & attrib ukryty.txt
+attrib nic
+attrib nieistnieje
+attrib +z a.txt
+attrib +r *.jpg /s & attrib *.jpg
+attrib +r docs /d & attrib docs
+~ attrib +h +r a.txt & attrib a.txt & type a.txt & del a.txt & del /a a.txt
+attrib +r a.txt & move /y b.log a.txt
+attrib docs\* /s
+attrib docs\* /s /d
+set X=5& set X
+set NIEMA
+set /a 2+3*4
+set /a X=(1+2)*-3
+set /a 7%3
+set /a 1/0
+set /a X+=
+set /a 1+2 & echo.
+for %x in (a b c) do @echo %x
+for %x in (a b) do echo %x
+for %x in (*.txt) do @echo [%x]
+for /l %i in (1,1,3) do @echo %i
+for /l %i in (5,-2,1) do @echo %i
+for %x in (a b do echo %x
+for /f %x in (a.txt) do @echo %x
+for /f "tokens=1,3 delims=;" %a in (dane.csv) do @echo %a-%b
+for /f "tokens=1* delims= " %a in ("raz dwa trzy") do @echo [%b]
+for /f "tokens=2" %a in ('type a.txt') do @echo %a
+for %x in (a.txt docs\raport.txt) do @echo %~nx %~n %~xx
+if exist a.txt echo jest
+if exist brak echo jest
+if not exist brak echo nie ma
+if exist brak (echo a) else (echo b)
+if "a"=="a" (echo tak) else echo nie
+if a==b echo x else echo y
+if /i A==a echo rowne
+if 5 gtr 3 echo wieksze
+if 10 gtr 9 echo liczbowo
+if 5 foo 3 echo x
+if
+if exist *.log echo gwiazdka
+(echo a & echo b) > n.txt & type n.txt
+(echo a & echo b) | sort
+if exist a.txt (echo tak
+echo x 2> nul
+type brak 2> nul
+type brak > n.txt 2>&1 & type n.txt
+call brak
+path
+path C:\x & path
+set "Q=a b" & set Q
+set Q=1& set Q=& set Q
+call echo a
+cmd /c echo hej
+where cmd
+where brakprogramu
+taskkill
+taskkill /pid 999999
+taskkill /im brak.exe
+taskkill /im brak.exe /f
+taskkill /zz
+tasklist /zz
+tasklist /fi "imagename eq brak.exe"
+tracert brakhosta.invalid
+curl
+curl http://localhost:1
+curl http://brakhosta.invalid
+curl --zz
+curl -s http://localhost:1
+[@echo off¶echo witaj %1¶echo %0 %*] t ola ala
+[echo hej¶echo dwa] t
+[rem uwaga¶echo hej> n.txt¶cd docs¶@echo cicho] t
+[@echo off¶:petla¶echo x¶if exist a.txt del a.txt & goto petla¶goto nic¶echo nie] t
+[@echo off¶call :sub ala¶echo po¶exit /b 4¶:sub¶echo sub %1¶goto :eof] t
+[@echo off¶exit /b 4] t & if errorlevel 4 echo cztery
+[@for %%x in (a b) do @echo %%x] t.bat
+[@echo off¶set A=1¶if 1==1 (¶set A=2¶echo %A%¶)¶echo %A%] t
+[@echo off¶setlocal enabledelayedexpansion¶set A=1¶if 1==1 (¶set A=2¶echo !A!¶)¶echo %A%] t
+[@echo off¶pause¶echo koniec] t
+[@echo off¶nieznana¶echo dalej %errorlevel%] t
+[for %%x in (a b) do echo %%x] t
+[if exist a.txt (¶echo tak¶) else (¶echo nie¶)] t
+[@echo off¶setlocal¶set Q=5¶endlocal¶echo [%Q%]] t
+[@echo off¶shift¶echo %1 %2 %*] t a b c
+[@echo off¶set /a N=2*3¶echo %N%¶set S=kapibara¶echo %S:~0,4% %S:a=o%] t
+[@echo off¶type brak¶echo %errorlevel%¶echo a¶echo %errorlevel%] t
+[@echo off¶echo %1¶if "%1"=="" echo pusto¶if not "%~1"=="" echo jest %~1] t "a b"
+[@echo off¶for /l %%i in (1,1,3) do (¶echo nr %%i¶)¶echo 100%%] t
+[@echo off¶t2] t
+[@echo off¶foo bar¶(] t
