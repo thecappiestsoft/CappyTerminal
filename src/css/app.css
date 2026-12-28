@@ -13,7 +13,9 @@
 .st-prawa{position:relative;display:flex;flex-direction:column;align-items:center;gap:1rem}
 .st-prawa h1{font-size:clamp(2.3rem,4.6vw,4.1rem);line-height:1;letter-spacing:-.02em;width:100%}
 .st-prawa .haslo{font-size:clamp(1.1rem,1.6vw,1.35rem);line-height:1.4;width:100%;max-width:32rem;align-self:flex-start}
-.st-prawa .dymek{align-self:stretch;background:var(--papier);max-height:none;margin-top:clamp(0rem,3vh,2rem)}
+.st-prawa .dymek{align-self:stretch;background:var(--papier);max-height:none;margin-top:clamp(0rem,3vh,2rem);display:grid;align-items:center}
+/* wszystkie wypowiedzi leżą jedna na drugiej, więc dymek ma stałą wysokość najdłuższej i strona nie skacze */
+.st-prawa .dymek p{grid-area:1/1}.st-prawa .dymek p:not(.teraz){visibility:hidden}
 .st-biurko{width:100%;border-bottom:1rem solid #b98a55;box-shadow:0 .4rem 0 #8d6538;display:flex;align-items:flex-end;justify-content:space-between;padding:0 1rem}
 .st-ekranik{width:42%;aspect-ratio:4/3;max-height:26vh;background:var(--metal);border-radius:.6rem .6rem 0 0;padding:.6rem .6rem 1rem}.st-ekranik div{height:100%;background:var(--ekran);border-radius:.3rem;font:700 clamp(.8rem,1.3vw,1.05rem)/1.5 var(--mono);color:#79e2a6;padding:.6rem .7rem;overflow:hidden;white-space:pre-wrap}
 .st-biurko .kapi-ramka{width:50%;aspect-ratio:300/208;height:auto;max-height:32vh;overflow:hidden}
