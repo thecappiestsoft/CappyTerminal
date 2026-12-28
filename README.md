@@ -1,5 +1,7 @@
 # CappyTerminal – terminal, w którym można wszystko zepsuć
 
+🌐 **Opis, zrzuty ekranu i wskazówki dla nauczycieli:** [CappyTerminal na CappySoft.pl](https://cappysoft.pl/2026/12/28/cappyterminal/)
+
 Symulator wiersza poleceń w przeglądarce: **Linux (bash)**, **Windows (cmd)** i **retro DOS**. Można skasować cały dysk, przeczytać raport z katastrofy i cofnąć czas. Prawdziwego komputera program nie dotyka: wszystkie pliki, procesy i sieć są udawane.
 
 **Aplikacja:** https://app.cappysoft.pl/CappyTerminal/
@@ -62,7 +64,7 @@ node tools/bundle.js          jeden plik w dist/
 node tools/przegladarka.js    klawiatura, telefon, katastrofy, pokój, kontrast (Chrome)
 ```
 
-Pokój testowany jest przez lokalny serwer pośredniczący. Nie sprawdzono go z prawdziwą klasą ani na prawdziwych telefonach. Nie sprawdzono też Firefoksa, Safari ani czytnika ekranu.
+Pokój testowany jest przez lokalny serwer pośredniczący, a jedno połączenie sprawdzono też przez internet. Nie sprawdzono go z prawdziwą klasą ani na prawdziwych telefonach. Nie sprawdzono też Firefoksa, Safari ani czytnika ekranu.
 
 ## Budowa
 
