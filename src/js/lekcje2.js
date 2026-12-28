@@ -102,7 +102,7 @@
     };
   };
   const L15 = (L, O, w, st) => {
-    const os = w ? 'windows' : 'linux', lang = L('pl', 'en'), ids = CT.usterkiDla(os).map(u => u.id), x = CT.zepsuty(os, lang, ids, 4, st.ziarno || 1);
+    const os = w ? 'windows' : 'linux', lang = L('pl', 'en'), ids = CT.usterkiDla(os).filter(u => !u.adm).map(u => u.id), x = CT.zepsuty(os, lang, ids, 4, st.ziarno || 1);
     return { ...x, egzamin: 1, tytul: L('Egzamin Kapi', 'Kapi’s exam'), blacha: '?', plakietka: L('Dyplom administratora', 'Administrator’s diploma'), bilet: [L('Dziś zdaję egzamin na prawdziwą administratorkę! Komisja zepsuła serwer w czterech miejscach. Mówiłam, że sama umiem, ale nie słuchali.', 'Today I am taking the exam to become a real administrator! The committee has broken the server in four places. I said I could do it myself, but they would not listen.'), ...x.bilet.map((b, i) => (i + 1) + '. ' + b), L('Za każdym razem usterki są inne, więc można podejść jeszcze raz.', 'The faults are different every time, so you can take it again.')],
       koniec: L('ZDAŁAM! To znaczy: zdaliśmy! Dyplom wisi nad kaloryferem. Od jutra jestem administratorką bez okresu próbnego. Dziękuję.', 'I PASSED! I mean: we passed! The diploma hangs above the radiator. From tomorrow I am an administrator without probation. Thank you.'), notatka: L('Najpierw patrzę, potem naprawiam, na końcu sprawdzam. I nikomu nie daję 777.', 'First I look, then I fix, then I check. And I never give anyone 777.') };
   };

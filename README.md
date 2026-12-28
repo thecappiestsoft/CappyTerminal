@@ -8,7 +8,7 @@ Symulator wiersza poleceń w przeglądarce: **Linux (bash)**, **Windows (cmd)** 
 
 Otwórz `index.html` albo jeden plik `dist/CappyTerminal.html`. Nie trzeba niczego instalować ani zakładać konta. Wszystko poza trybem klasowym działa bez internetu, po polsku i po angielsku.
 
-Kurs krok po kroku, 15 lekcji dla obu systemów, jest w osobnym projekcie [CappyPasta – Konsola](https://github.com/thecappiestsoft/CappyPasta-Konsola), który korzysta z tego samego silnika.
+Kurs krok po kroku, 30 lekcji dla obu systemów, jest w osobnym projekcie [CappyPasta – Konsola](https://github.com/thecappiestsoft/CappyPasta-Konsola), który korzysta z tego samego silnika.
 
 ## Co jest w środku
 
@@ -30,7 +30,7 @@ W każdym trybie działają:
 
 ## Na lekcji
 
-**Praca samodzielna lub sprawdzian bez internetu.** W „Zepsuty serwer” wybierz usterki, ich liczbę, limit czasu oraz to, czy wolno korzystać z podpowiedzi i drzewa. Podaj klasie dziewięcioznakowy kod. Każda osoba wpisuje go ze swoim numerem z listy i dostaje inny serwer. Po naprawie pojawia się kod wyniku. Kody całej klasy wklej w „Sprawdź wyniki”.
+**Praca samodzielna lub sprawdzian bez internetu.** W „Zepsuty serwer” wybierz usterki, ich liczbę, limit czasu oraz to, czy wolno korzystać z podpowiedzi i drzewa. Podaj klasie krótki kod. Każda osoba wpisuje go ze swoim numerem z listy i dostaje inny serwer. Po naprawie pojawia się kod wyniku. Kody całej klasy wklej w „Sprawdź wyniki”.
 
 Kod wyniku ma sumę kontrolną, więc wykrywa literówki i zgadywanie. Nie jest zabezpieczeniem kryptograficznym: kto przeczyta kod programu, umie go podrobić.
 
@@ -38,20 +38,20 @@ Kod wyniku ma sumę kontrolną, więc wykrywa literówki i zgadywanie. Nie jest 
 
 ## Komendy
 
-**Linux:** pliki i tekst (`ls`, `cd`, `cp`, `mv`, `rm`, `find`, `grep`, `sort`, `uniq`, `cut`, `wc`, `head`, `tail`, `less`, `nano`…), prawa (`chmod`, `chown`, `sudo`), procesy i usługi (`ps`, `top`, `kill`, `systemctl`, `journalctl`), sieć (`ping`, `ip`, `ss`, `curl`…), skrypty: zmienne, `for`, `while`, `if`.
+**Linux:** pliki i tekst (`ls`, `cd`, `cp`, `mv`, `rm`, `find`, `grep`, `sort`, `uniq`, `cut`, `wc`, `head`, `tail`, `less`, `nano`, `sed`, `diff`…), archiwa (`tar`, `gzip`), dowiązania i skróty (`ln`, `alias`), prawa i konta (`chmod`, `chown`, `sudo`, `useradd`, `usermod`, `passwd`), zadania o stałej porze (`crontab`), procesy i usługi (`ps`, `top`, `kill`, `systemctl`, `journalctl`), sieć (`ping`, `ip`, `ss`, `curl`…), skrypty: zmienne, `for`, `while`, `if`.
 
-**Windows:** `dir`, `copy`, `xcopy`, `move`, `ren`, `del`, `rmdir`, `type`, `more`, `find`, `findstr`, `sort`, `attrib`, `tasklist`, `taskkill`, `net`, `sc`, `netstat`, `ipconfig`, `ping`, `nslookup`, `tracert`, `curl`, pliki `.bat`: `set`, `for`, `if`, `goto`, `call`.
+**Windows:** `dir`, `copy`, `xcopy`, `move`, `ren`, `del`, `rmdir`, `type`, `more`, `find`, `findstr`, `sort`, `fc`, `tar`, `robocopy`, `mklink`, `doskey`, `attrib`, `icacls`, `schtasks`, `tasklist`, `taskkill`, `net`, `sc`, `netstat`, `ipconfig`, `ping`, `nslookup`, `tracert`, `curl`, pliki `.bat`: `set`, `for`, `if`, `goto`, `call`.
 
 Obie strony mają potoki, przekierowania i wzorce `*` oraz `?`. Pełny spis jest w zakładce „Komendy”. Flaga, której symulator nie zna, daje błąd jak w systemie, a Kapi dopowiada, że to granica symulatora.
 
 ## Zgodność z prawdziwym systemem
 
-`tools/porownaj.sh` uruchamia 755 poleceń w symulatorze oraz w prawdziwym cmd i Git Bash i porównuje wyniki co do znaku. Wszystkie są zgodne. Porównanie działa tylko w nowym folderze tymczasowym i nie zawiera poleceń kasujących cokolwiek poza nim.
+`tools/porownaj.sh` uruchamia 855 poleceń w symulatorze oraz w prawdziwym cmd i Git Bash i porównuje wyniki co do znaku. Wszystkie są zgodne. Porównanie działa tylko w nowym folderze tymczasowym i nie zawiera poleceń kasujących cokolwiek poza nim.
 
 Git Bash nie jest pełnym Linuxem, więc **nie porównano z prawdziwym systemem**:
 
-- w Linuxie: `tree`, `man`, `ping`, `ip`, `ifconfig`, `ss`, `du`, `df`, liczby dowiązań i wiersza `total` w `ls -l`, części komunikatów o złych opcjach, `chmod`, `chown`, `sudo`, `ps`, `top`, `systemctl`, `journalctl`;
-- w Windows: `format`, `fsutil volume diskfree`, kolejności błędów przy `copy`, angielskich komunikatów `net` i `sc`; teksty pomocy są skrócone, a komunikaty zawsze angielskie;
+- w Linuxie: `tree`, `man`, `ping`, `ip`, `ifconfig`, `ss`, `du`, `df`, liczby dowiązań i wiersza `total` w `ls -l`, części komunikatów o złych opcjach, `chmod`, `chown`, `sudo`, `ps`, `top`, `systemctl`, `journalctl`, `useradd`, `usermod`, `passwd`, `crontab`;
+- w Windows: `format`, `fsutil volume diskfree`, kolejności błędów przy `copy`, angielskich komunikatów `net` i `sc`, a także `icacls` i `schtasks`, bo te zmieniałyby prawdziwy system; teksty pomocy są skrócone, a komunikaty zawsze angielskie;
 - całego retro DOS, bo to własne naśladownictwo.
 
 ## Testy

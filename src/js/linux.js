@@ -29,8 +29,8 @@
   }
   const ludzki = kb => { let v = kb * 1024, i = 0; const J = ['', 'K', 'M', 'G', 'T']; while (v >= 1024 && i < 4) { v /= 1024; i++; } if (!i) return String(v); const d = Math.ceil(v * 10 - 1e-9) / 10; return (d < 10 ? d.toFixed(1) : Math.ceil(v - 1e-9)) + J[i]; };
   const MIES = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '), DNI = 'Sun Mon Tue Wed Thu Fri Sat'.split(' '), p2 = n => String(n).padStart(2, '0');
-  const klasa = (c, x) => x.d ? 'kat' : /\.(jpg|png|gif|bmp)$/i.test(x.n) ? 'obraz' : /\.(zip|gz|tar)$/i.test(x.n) ? 'arch' : '';
-  const napisPraw = (x, t) => { const l = (x.d ? 'd' : '-') + [6, 3, 0].map(p => { const b = t >> p & 7; return (b & 4 ? 'r' : '-') + (b & 2 ? 'w' : '-') + (b & 1 ? 'x' : '-'); }).join(''); return t & 0o1000 ? l.slice(0, 9) + (t & 1 ? 't' : 'T') : l; }; CT.napisPraw = napisPraw;
+  const klasa = (c, x) => x.l !== undefined ? 'link' : x.d ? 'kat' : /\.(jpg|png|gif|bmp)$/i.test(x.n) ? 'obraz' : /\.(zip|gz|tar|tgz)$/i.test(x.n) ? 'arch' : '';
+  const napisPraw = (x, t) => { const l = (x.d ? 'd' : x.l !== undefined ? 'l' : '-') + [6, 3, 0].map(p => { const b = t >> p & 7; return (b & 4 ? 'r' : '-') + (b & 2 ? 'w' : '-') + (b & 1 ? 'x' : '-'); }).join(''); return t & 0o1000 ? l.slice(0, 9) + (t & 1 ? 't' : 'T') : l; }; CT.napisPraw = napisPraw;
   const wolnoWpis = (c, seg) => F.wpis(c.m, seg), wolno = (c, r, b) => F.wolno(c.m, r.seg, r.node, b);
 
   def('pwd', { wbud: 1 }, function* (c) { const o = c.args.find(x => /^-./.test(x) && x !== '--'); if (o) { c.limit('flaga', o); c.err('bash: pwd: ' + o + ': invalid option'); c.err('pwd: usage: pwd [-LP]'); return 2; } c.ln(F.str(c.m, c.m.cwd)); return 0; });
@@ -40,7 +40,7 @@
     if (p === '-') { if (!c.m.prev) return c.err('bash: cd: OLDPWD not set'); p = F.str(c.m, c.m.prev); pokaz = true; }
     else if (/^-./.test(p)) { c.limit('flaga', p); c.err('bash: cd: ' + p.slice(0, 2) + ': invalid option'); c.err('cd: usage: cd [-L|[-P [-e]] [-@]] [dir]'); return 2; }
     const r = c.get(p); if (!r.node) return c.err('bash: cd: ' + p + ': ' + E[r.err]); if (!r.node.d) return c.err('bash: cd: ' + p + ': Not a directory'); if (!wolno(c, r, 1)) return c.err('bash: cd: ' + p + ': Permission denied');
-    c.m = { ...c.m, cwd: r.seg, prev: c.m.cwd }; if (pokaz) c.ln(p); return 0;
+    const lg = F.abs(c.m, p); c.m = { ...c.m, cwd: lg.join('/') === r.seg.join('/') ? r.seg : lg, prev: c.m.cwd }; if (pokaz) c.ln(p); return 0;
   });
 
   function cytuj(n) { return /^[\w@%+=:,.\/-]+$/.test(n) || /^[^\x00-\x7f\w]/.test(n) && !/[\s'"$*?&|;<>()\\!#~`[\]{}]/.test(n) ? n : n.includes("'") ? '"' + n + '"' : "'" + n + "'"; }
@@ -49,7 +49,7 @@
     if (f.l) {
       const R = l.map(e => [napisPraw(e.x, F.tryb(e.seg, e.x)), String(e.x.d ? 2 + e.x.k.filter(k => k.d).length : 1), ...F.wl(e.seg, e.x), f.h ? ludzki(F.size(c.m, e.x) / 1024) : String(F.size(c.m, e.x)), data(c, e.x.t)]);
       const s = [1, 2, 3, 4].map(i => Math.max(0, ...R.map(r => r[i].length)));
-      l.forEach((e, i) => { const r = R[i]; c.out(r[0] + ' ' + r[1].padStart(s[0]) + ' ' + r[2].padEnd(s[1]) + ' ' + r[3].padEnd(s[2]) + ' ' + r[4].padStart(s[3]) + ' ' + r[5] + ' '); c.ln(naz(e), klasa(c, e.x)); }); return;
+      l.forEach((e, i) => { const r = R[i]; c.out(r[0] + ' ' + r[1].padStart(s[0]) + ' ' + r[2].padEnd(s[1]) + ' ' + r[3].padEnd(s[2]) + ' ' + r[4].padStart(s[3]) + ' ' + r[5] + ' '); c.out(naz(e), klasa(c, e.x)); c.ln(e.x.l !== undefined ? ' -> ' + e.x.l : ''); }); return;
     }
     if (!c.tty) { for (const e of l) c.ln(e.n); return; } if (!l.length) return;
     const t = l.map(naz), dl = t.map(x => [...x].length); let kol = Math.min(l.length, Math.floor(c.env.cols / 3)) || 1, w, sz;
@@ -63,7 +63,7 @@
   def('ls', function* (c) {
     const o = opcje(c, 'laRh1', '', { all: 'a', recursive: 'R', 'human-readable': 'h' }, 2); if (o.zle) return o.zle; const f = o.f, a = o.a.length ? o.a : ['.']; let kod = 0; const pl = [], ka = [];
     if (f['1'] && !f.l) f.jeden = 1;
-    for (const p of a) { const r = c.get(p); if (!r.node) { c.err("ls: cannot access '" + p + "': " + E[r.err]); kod = 2; } else (r.node.d ? ka : pl).push({ n: p, x: r.node, seg: r.seg }); }
+    for (const p of a) { let r = f.l ? c.lget(p) : c.get(p); if (!r.node && r.err !== 'EACCES') r = c.lget(p); if (!r.node) { c.err("ls: cannot access '" + p + "': " + E[r.err]); kod = 2; } else (r.node.d ? ka : pl).push({ n: p, x: r.node, seg: r.seg }); }
     const tty = c.tty; const por = l => F.sort(c.m, l), W = l => { if (f.jeden && tty) for (const e of l) c.ln(cytuj(e.n), klasa(c, e.x)); else wypisz(c, l, f); };
     if (pl.length) W(por(pl)); let pierwszy = !pl.length; const nag = a.length > 1 || f.R;
     const kat = e => {
@@ -80,7 +80,7 @@
     const zl = c.args.find(x => x[0] === '-'); if (zl) { c.limit('flaga', zl); c.err("tree: Invalid argument -`" + (zl[1] || '') + "'."); c.err('usage: tree [directory ...]'); return 1; }
     let k = 0, p = 0; for (const s of c.args.length ? c.args : ['.']) {
       const r = c.get(s); if (!r.node || !r.node.d) { c.ln(s + (r.node ? '' : '  [error opening dir]')); continue; } c.ln(s, 'kat');
-      const idz = (x, w, seg) => { if (!F.wolno(c.m, seg, x, 5)) return; const l = F.sort(c.m, x.k).filter(y => y.n[0] !== '.'); l.forEach((y, i) => { const o = i === l.length - 1; c.out(w + (o ? '└── ' : '├── ')); c.ln(y.n, klasa(c, y)); if (y.d) { k++; idz(y, w + (o ? '    ' : '│\u00a0\u00a0 '), seg.concat(y.n)); } else p++; }); }; idz(r.node, '', r.seg);
+      const idz = (x, w, seg) => { if (!F.wolno(c.m, seg, x, 5)) return; const l = F.sort(c.m, x.k).filter(y => y.n[0] !== '.'); l.forEach((y, i) => { const o = i === l.length - 1; c.out(w + (o ? '└── ' : '├── ')); c.out(y.n, klasa(c, y)); c.ln(y.l !== undefined ? ' -> ' + y.l : ''); if (y.l !== undefined && (F.walk(c.m, seg.concat(y.n)).node || {}).d) k++; else if (y.d) { k++; idz(y, w + (o ? '    ' : '│\u00a0\u00a0 '), seg.concat(y.n)); } else p++; }); }; idz(r.node, '', r.seg);
     }
     c.ln('\n' + k + (k === 1 ? ' directory, ' : ' directories, ') + p + (p === 1 ? ' file' : ' files')); return 0;
   });
@@ -109,9 +109,9 @@
     if (!a.length) return sprobuj(c, N + ': missing file operand'); if (a.length === 1) return sprobuj(c, N + ": missing destination file operand after '" + a[0] + "'");
     const cel = a.pop(); let C = c.get(cel), k = 0; const wKat = C.node && C.node.d; if (a.length > 1 && !wKat) return c.err(N + ": target '" + cel + "' is not a directory");
     for (const p of a) {
-      const r = c.get(p); if (!r.node) { k = c.err(N + ": cannot stat '" + p + "': " + E[r.err]); continue; }
+      const r = mv ? c.lget(p) : c.get(p), nz = /(^|\/)\.{1,2}\/*$/.test(p) || !baza(p) ? r.seg && r.seg[r.seg.length - 1] : baza(p); if (!r.node) { k = c.err(N + ": cannot stat '" + p + "': " + E[r.err]); continue; }
       if (r.node.d && !mv && !o.f.r) { k = c.err("cp: -r not specified; omitting directory '" + p + "'"); continue; }
-      const nap = wKat ? cel.replace(/\/$/, '') + '/' + (baza(p) || '.') : cel; const T = wKat ? F.walk(c.m, C.seg.concat(r.seg.length ? r.seg[r.seg.length - 1] : [])) : C, seg = T.seg;
+      const nap = wKat ? cel.replace(/\/$/, '') + '/' + (baza(p) || '.') : cel; const T = wKat ? F.walk(c.m, C.seg.concat(r.seg.length ? nz : []), mv) : mv ? c.lget(cel) : C, seg = T.seg;
       if (r.node.d && wewn(r.seg, seg) && !(mv && T.node === r.node && !wKat)) { k = c.err(mv ? "mv: cannot move '" + p + "' to a subdirectory of itself, '" + nap + "'" : "cp: cannot copy a directory, '" + p + "', into itself, '" + nap + "'"); continue; }
       if (T.node === r.node) { k = c.err(N + ": '" + p + "' and '" + nap + "' are the same file"); continue; }
       if (!T.node && (T.err !== 'ENOENT' || cel.endsWith('/') && !r.node.d)) { k = c.err(mv ? "mv: cannot move '" + p + "' to '" + nap + "': " + E[T.err] : 'cp: cannot create ' + (r.node.d ? 'directory' : 'regular file') + " '" + nap + "': " + (cel.endsWith('/') ? E.ENOTDIR : E[T.err])); continue; }
@@ -134,7 +134,7 @@
     const o = opcje(c, 'rRf', '', { recursive: 'r', force: 'f' }); if (o.zle) return o.zle; const rek = o.f.r || o.f.R; if (!o.a.length) return o.f.f ? 0 : sprobuj(c, 'rm: missing operand'); let k = 0;
     for (const p of o.a) {
       if (/(^|\/)\.\.?\/*$/.test(p) && rek) { k = c.err("rm: refusing to remove '.' or '..' directory: skipping '" + p + "'"); continue; }
-      const r = c.get(p); if (!r.node) { if (!(o.f.f && r.err !== 'ENOTDIR') ) k = c.err("rm: cannot remove '" + p + "': " + E[r.err]); continue; }
+      const r = c.lget(p); if (!r.node) { if (!(o.f.f && r.err !== 'ENOTDIR') ) k = c.err("rm: cannot remove '" + p + "': " + E[r.err]); continue; }
       if (r.node.d && !rek) { k = c.err("rm: cannot remove '" + p + "': Is a directory"); continue; }
       if (!r.seg.length) c.sh.ev('korzen', {}); if (F.win(c.m) || c.m.user === 'root') { c.put(r.seg, null); continue; }
       const idz = (x, seg, s) => { if (x.d) { if (!F.wolno(c.m, seg, x, 5) && x.k.length) { k = c.err("rm: cannot remove '" + s + "': Permission denied"); return false; } let ok = true; for (const y of F.sort(c.m, x.k)) if (!idz(y, seg.concat(y.n), s.replace(/\/$/, '') + '/' + y.n)) ok = false; if (!ok) return false; } if (!seg.length) return false; if (!wolnoWpis(c, seg)) { k = c.err("rm: cannot remove '" + s + "': Permission denied"); return false; } c.put(seg, null); return true; }; idz(r.node, r.seg, p);
@@ -142,7 +142,7 @@
   });
   def('rmdir', { niszczy: 1 }, function* (c) {
     const o = opcje(c, ''); if (o.zle) return o.zle; if (!o.a.length) return sprobuj(c, 'rmdir: missing operand'); let k = 0;
-    for (const p of o.a) { const r = c.get(p), z = !r.node ? E[r.err] : !r.node.d ? E.ENOTDIR : r.node.k.length ? 'Directory not empty' : !wolnoWpis(c, r.seg) ? 'Permission denied' : ''; if (z) k = c.err("rmdir: failed to remove '" + p + "': " + z); else c.put(r.seg, null); } return k;
+    for (const p of o.a) { const r = c.lget(p), z = !r.node ? E[r.err] : !r.node.d ? E.ENOTDIR : r.node.k.length ? 'Directory not empty' : !wolnoWpis(c, r.seg) ? 'Permission denied' : ''; if (z) k = c.err("rmdir: failed to remove '" + p + "': " + z); else c.put(r.seg, null); } return k;
   });
 
   // ---- czytanie. dla(): treść każdego pliku albo wejścia, z komunikatem jak w danej komendzie
@@ -182,7 +182,7 @@
       if (!a.length) return c.err("find: missing argument to `-name'"); war.push(F.glob(a.shift()));
     }
     let k = 0; for (const p of pk.length ? pk : ['.']) {
-      const r = c.get(p); if (!r.node) { k = c.err('find: ‘' + p + '’: ' + E[r.err]); continue; }
+      const r = c.lget(p); if (!r.node) { k = c.err('find: ‘' + p + '’: ' + E[r.err]); continue; }
       const idz = (x, s, n, seg) => { if (war.every(w => w.test(n))) c.ln(s); if (x.d) { if (!F.wolno(c.m, seg, x, 5)) { k = c.err('find: ‘' + s + '’: Permission denied'); return; } for (const y of F.sort(c.m, x.k)) idz(y, s.replace(/\/$/, '') + '/' + y.n, y.n, seg.concat(y.n)); } }; idz(r.node, p, p === '.' ? '.' : baza(p) || '/', r.seg);
     } return k;
   });
@@ -205,7 +205,7 @@
     for (const p of pl.length ? pl : rek ? [''] : []) {
       if (p === '-') { szukaj(yield* c.wejscie(), '(standard input)'); continue; } const r = c.get(p || '.'); if (!r.node && !CT.jestNul(c.m, p)) { c.err('grep: ' + p + ': ' + E[r.err]); zle = 1; continue; } if (!r.node) continue;
       if (r.node.d && !rek) { c.err('grep: ' + p + ': Is a directory'); zle = 1; continue; }
-      const idz = (x, s, seg) => { if (!F.wolno(c.m, seg, x, x.d ? 5 : 4)) { c.err('grep: ' + s + ': Permission denied'); zle = 1; } else if (!x.d) szukaj(x.c, s); else for (const y of F.sort(c.m, x.k)) idz(y, (s ? s.replace(/\/$/, '') + '/' : '') + y.n, seg.concat(y.n)); }; idz(r.node, p, r.seg);
+      const idz = (x, s, seg) => { if (!F.wolno(c.m, seg, x, x.d ? 5 : 4)) { c.err('grep: ' + s + ': Permission denied'); zle = 1; } else if (x.l !== undefined) { /* grep -r nie idzie za dowiązaniami */ } else if (!x.d) szukaj(x.c, s); else for (const y of F.sort(c.m, x.k)) idz(y, (s ? s.replace(/\/$/, '') + '/' : '') + y.n, seg.concat(y.n)); }; idz(r.node, p, r.seg);
     } return zle ? 2 : traf ? 0 : 1;
   });
 

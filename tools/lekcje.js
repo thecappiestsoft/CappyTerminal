@@ -4,7 +4,7 @@ const { CT: _ } = require('./silnik.js'), przejdz = require('./proba.js'), CT = 
 for (const os of ['linux', 'windows', 'dos']) for (let l = 1; l <= CT.ile(os); l++) for (const lang of ['pl', 'en']) for (const wy of CT.WARIANTY && CT.WARIANTY[l] || [undefined]) {
   if (i++ % ile !== nr - 1) continue; const P0 = () => { const P = CT.nowyPostep(); if (wy) { P.wybor[l === 13 ? os + '/11' : os] = wy; } return P; }, x = CT.lekcja(os, l, lang, { ...CT.stanDla({ ...P0(), lang }, os), ziarno: 7 });
   const W = x.wzor.map((w, k) => ['wzór ' + (k + 1), wy === 'skrot' && l === 7 ? [...x.cele[0].h[2], ...w] : w]); if (x.wzor.length < 2) { zle++; console.log('✗ za mało wzorów', os, l); } W.push(['podpowiedzi', x.cele.flatMap(c => c.h[2] || [])]);
-  for (const [k, w] of W) { n++; const r = przejdz(os, l, lang, w, { P: P0(), stan: l === 15 ? { zaliczone: [], ziarno: 7 } : undefined }), kat = r.wyn.some(y => y.katastrofa); if (!r.s.koniec || kat) { zle++; console.log('✗', os, l, lang, wy || '', k, kat ? 'KATASTROFA' : '', r.s.zrobione.join(), '\n   ' + w.join('\n   ') + '\n' + r.all.slice(-700)); } }
+  for (const [k, w] of W) { n++; const r = przejdz(os, l, lang, w, { P: P0(), stan: l === 15 || l === 30 ? { zaliczone: [], ziarno: 7 } : undefined }), kat = r.wyn.some(y => y.katastrofa); if (!r.s.koniec || kat) { zle++; console.log('✗', os, l, lang, wy || '', k, kat ? 'KATASTROFA' : '', r.s.zrobione.join(), '\n   ' + w.join('\n   ') + '\n' + r.all.slice(-700)); } }
 }
 // generator: każda usterka osobno i losowe zestawy
 for (const os of ['linux', 'windows']) for (let z = 0; z < 60; z++) {

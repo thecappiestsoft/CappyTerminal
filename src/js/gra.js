@@ -4,7 +4,7 @@
   const F = CT.FS, MAX = 50;
   CT.nowyPostep = () => ({ wersja: 1, lang: 'pl', ruch: true, skala: 1, lekcje: {}, odznaki: [], wybor: {}, reakcje: {}, katastrofy: 0 });
   CT.zaliczone = (P, os) => { const w = []; for (let i = 1; i <= CT.ile(os); i++) if (P.lekcje[os + '/' + i] && P.lekcje[os + '/' + i].ok) w.push(i); return w; };
-  CT.stanDla = (P, os, nr) => ({ wybor: P.wybor[os], wybor11: P.wybor[os + '/11'], zaliczone: CT.zaliczone(P, os), ...(nr === 15 ? { ziarno: P.ziarno = 1 + Math.floor(Math.random() * 65000) } : {}) });
+  CT.stanDla = (P, os, nr) => ({ wybor: P.wybor[os], wybor11: P.wybor[os + '/11'], zaliczone: CT.zaliczone(P, os), ...(nr === 15 || nr === 30 ? { ziarno: P.ziarno = 1 + Math.floor(Math.random() * 65000) } : {}) });
 
   class Sesja {
     constructor(P, os, nr, zapis, stan) {
@@ -34,9 +34,9 @@
         if (c.po !== undefined && !this.zrobione[c.po]) return;
         for (const w of c.czy) {
           const k = this.klucz(w); if (this.z[k]) continue; const [t, a] = w; let ok = false;
-          if (t === 'w') ok = this.m.cwd.join('/') === CT.sciezka(this.os, a).join('/') && !(c.po !== undefined && i === null);
+          if (t === 'w') ok = [this.m.cwd, F.walk(this.m, this.m.cwd).seg].some(s => s.join('/') === CT.sciezka(this.os, a).join('/')) && !(c.po !== undefined && i === null);
           else if (t === 'widac') ok = !!i && i.tekst.includes(a); else if (t === 'widacRe') ok = !!i && new RegExp(a).test(i.tekst);
-          else if (t === 'uzyte') ok = !!i && i.zd.some(z => z.typ === 'cmd' && a.includes(z.name) && z.kod === 0); else if (t === 'potok') ok = !!i && i.zd.some(z => z.typ === 'potok') && i.kod === 0;
+          else if (t === 'uzyte') ok = !!i && i.zd.some(z => z.typ === 'cmd' && a.includes(z.name) && z.kod === 0); else if (t === 'kom') ok = !!i && i.zd.some(z => z.typ === 'cmd' && a.includes(z.name)); else if (t === 'potok') ok = !!i && i.zd.some(z => z.typ === 'potok') && i.kod === 0;
           else if (t === 'uzyteRe') ok = !!i && i.kod === 0 && new RegExp(a).test(i.linia); else if (t === 'skrypt') ok = !!i && i.zd.some(z => z.typ === 'skrypt');
           else if (t === 'ping') ok = !!i && i.zd.some(z => z.typ === 'ping' && z.n === a && z.zyje); else if (t === 'pingMartwy') ok = !!i && i.zd.some(z => z.typ === 'ping' && !z.zyje && /[a-z]/.test(z.n));
           if (ok) this.z[k] = 1;
@@ -51,7 +51,7 @@
       const g = CT.uruchom(this.m, linia, e); let r = g.next(), stop = false;
       while (!r.done) { if (r.value.k === 'oddech') { r = g.next(yield r.value); continue; } if (r.value.k === 'pager' || r.value.k === 'edit') tekst += r.value.t; const o = yield r.value; if (o === 'stop') stop = true; r = g.next(o); }
       const w = r.value; if (w.linia && w.linia !== linia && this.hist[this.hist.length - 1] === linia) this.hist[this.hist.length - 1] = w.linia; if (stop) w.zd.push({ typ: 'stop' }); this.m = w.m; this.kom++;
-      if (['root', 'cwd', 'env', 'zm', 'proc', 'svc', 'host', 'disk', 'znak'].some(k => w.m[k] !== przed[k])) { this.stos.push({ m: przed, linia }); if (this.stos.length > MAX) this.stos.shift(); }
+      if (['root', 'cwd', 'env', 'zm', 'proc', 'svc', 'host', 'disk', 'znak', 'uz', 'grupy', 'zad', 'al'].some(k => w.m[k] !== przed[k])) { this.stos.push({ m: przed, linia }); if (this.stos.length > MAX) this.stos.shift(); }
       const i = { linia, zd: w.zd, kod: w.kod, tekst, os: this.os }, wyn = { kod: w.kod, zd: w.zd, nowe: [], kwestie: [], odznaki: [] };
       const kat = this.szukajKatastrofy(przed, w.zd); if (kat) { this.katastrofa = kat; this.P.katastrofy++; wyn.katastrofa = { ...kat, linia, nr: this.P.katastrofy }; return wyn; }
       const bylo = this.zrobione.slice(); this.zapamietaj(i); this.zapamietaj(null); this.zrobione.forEach((z, nr) => { if (z && !bylo[nr] && !this.x.cele[nr].pilnuj) wyn.nowe.push(nr); });
@@ -70,6 +70,8 @@
         else if (!re) wyn.kwestie.push({ mina: 'mysli', t: L('Nie ma takiej komendy. Literówka? Listę komend pokaże help.', 'There is no such command. A typo? help shows the list of commands.') });
       } else if (i.zd.some(z => z.typ === 'zlaSciezka')) wyn.kwestie.push({ mina: 'mysli', t: L('Taki program jest, tylko system nie wie, gdzie go szukać. Coś się stało ze zmienną PATH albo z samym plikiem.', 'This program exists, but the system does not know where to look for it. Something happened to PATH or to the file itself.') });
       else if (bl) { const t = CT.tlumacz(bl.t, this.lang); if (t) wyn.kwestie.push({ mina: 'mysli', t, blad: 1 }); }
+      if (i.zd.some(z => z.typ === 'archiwum') && !bl) wyn.kwestie.push({ mina: 'mysli', t: L('To archiwum, a nie tekst. W prawdziwym systemie na ekran wysypałyby się krzaczki. Zawartość pokaże: ', 'This is an archive, not text. In a real system the screen would fill with gibberish. To see what is inside: ') + 'tar -tf' });
+      if (i.zd.some(z => z.typ === 'haslo') && !this.P.reakcje.haslo) { this.P.reakcje.haslo = 1; wyn.kwestie.push({ mina: 'radosc', t: L('Hasła nie zapisuję nigdzie, pamiętam tylko, że jest. Do symulatora i tak nie wpisuj prawdziwych haseł.', 'I do not store the password anywhere, I only remember that there is one. Still, never type real passwords into a simulator.') }); }
       if (i.zd.some(z => z.typ === 'wielki')) wyn.kwestie.push({ mina: 'mysli', t: L('Ten plik jest ogromny, więc pokazuję tylko początek. W prawdziwym systemie przewijałoby się do jutra.', 'This file is huge, so I only show the beginning. In a real system it would scroll until tomorrow.') });
       if (re && !(this.nr === 8 && re[0] === 'potok')) wyn.kwestie.push({ t: L(re[2], re[3]), mina: re[4] ? re[4].slice(5) : 'radosc' });
     }
@@ -80,7 +82,7 @@
       if (this.x.wybor) { let sa = false; F.each(this.m, this.m.root, [], (y, s) => { if (!y.d && y.n === this.x.wybor.nazwa && !s.includes('kopia_zapasowa') && !s.includes('backup')) sa = true; }); P.wybor[this.os] = sa ? 'uwaznie' : 'skrot'; }
       if (this.nr === 7 && this.stan.wybor === 'skrot') P.wybor[this.os] = 'naprawione'; if (this.nr === 7 && this.stan.wybor === 'uwaznie') this.odznaka('uwaznie', wyn);
       if (this.x.poLekcji) P.wybor[k] = this.x.poLekcji(this.m); if (this.nr === 13 && this.stan.wybor11) P.wybor[this.os + '/11'] = this.stan.wybor11 === 'skrot' ? 'naprawione' : 'uwaznie';
-      if (this.nr === 'z') return; if (this.nr === 15) this.odznaka('egzamin', wyn); if (this.os === 'dos') { if (CT.zaliczone(P, 'dos').length === CT.ile('dos')) this.odznaka('historia', wyn); return; }
+      if (this.nr === 'z') return; if (this.nr === 15) this.odznaka('egzamin', wyn); if (this.nr === 30) this.odznaka('mistrz', wyn); if (this.os === 'dos') { if (CT.zaliczone(P, 'dos').length === CT.ile('dos')) this.odznaka('historia', wyn); return; }
       if (P.lekcje[(this.os === 'linux' ? 'windows/' : 'linux/') + this.nr]?.ok) this.odznaka('oba', wyn); if (CT.zaliczone(P, this.os).filter(n => n <= 10).length === 10) this.odznaka('admin', wyn);
       const p = CT.sciezka(this.os, '~/' + CT.L(this.lang, 'notatki_kapi.txt', 'kapi_notes.txt')), n = F.walk(this.m, p.slice(0, -1)).node; if (n && n.d) { const s = F.walk(this.m, p).node; this.m = F.put(this.m, p, { ...(s && !s.d ? s : { n: p[p.length - 1] }), t: F.now(), c: CT.notatki(this.os, this.lang, CT.zaliczone(P, this.os)) }); }
     }

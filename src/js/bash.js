@@ -169,7 +169,7 @@
     else { sh.ev('petla', {}); for (;;) { yield* L(e.war); if ((sh.kod === 0) === e.until) break; if (!(yield* cialo())) break; } }
     sh.kod = k;
   };
-  const OPIS = { ENOENT: 'No such file or directory', ENOPATH: 'No such file or directory', ENOTDIR: 'Not a directory', EISDIR: 'Is a directory', ENOSPC: 'No space left on device', EACCES: 'Permission denied' };
+  const OPIS = { ENOENT: 'No such file or directory', ENOPATH: 'No such file or directory', ENOTDIR: 'Not a directory', EISDIR: 'Is a directory', ENOSPC: 'No space left on device', EACCES: 'Permission denied', ELOOP: 'Too many levels of symbolic links' };
   CT.OPIS = OPIS;
   B.bladPlik = (sh, p, b) => { const t = 'bash: ' + p + ': ' + OPIS[b]; sh.emit(t + '\n', 'err'); sh.ev('blad', { t }); return true; };
 

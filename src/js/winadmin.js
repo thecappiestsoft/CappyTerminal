@@ -60,11 +60,12 @@
   });
 
   // ---- usługi; dziennik każdej usługi leży w C:\Windows\Logs
+  CT.logUslugi = (m, n, r, t) => { const d = new Date(t), seg = ['Windows', 'Logs', n + '.log'], st = F.walk(m, seg).node; return F.put(m, seg, { n: n + '.log', t, c: (st ? st.c : '') + d.toISOString().slice(0, 10) + ' ' + d.toTimeString().slice(0, 8) + ' ' + (r.blad ? 'ERROR ' + r.blad : 'INFO started') + '\n' }, t); };
   const HELP = n => '\nMore help is available by typing NET HELPMSG ' + n + '.\n';
-  const uruchom = (c, s) => { const t = c.env.now(), r = U.start(c.m, s.n, t); c.m = r.m; const d = new Date(t), seg = ['Windows', 'Logs', s.n + '.log'], st = F.walk(c.m, seg).node; c.put(seg, { n: s.n + '.log', t, c: (st ? st.c : '') + d.toISOString().slice(0, 10) + ' ' + d.toTimeString().slice(0, 8) + ' ' + (r.blad ? 'ERROR ' + r.blad : 'INFO started') + '\n' }); return r; };
+  const uruchom = (c, s) => { const t = c.env.now(), r = U.start(c.m, s.n, t); c.m = CT.logUslugi(r.m, s.n, r, t); return r; };
   def('net', function* (c) {
     const [a, ...b] = c.args.map(x => x.v), n = b.join(' '), s = n && U.znajdz(c.m, n), A = (a || '').toLowerCase(); c.sh.ev('usluga', { d: A, n });
-    if (A !== 'start' && A !== 'stop') { if (a) c.limit('flaga', a); return c.err('The syntax of this command is:\n\nNET\n    [ START | STOP ]'); } if (!n && A === 'start') { c.ln('These Windows services are started:\n'); for (const x of c.m.svc.filter(q => q.on === 1).map(q => q.opis).sort()) c.ln('   ' + x); c.ln('\nThe command completed successfully.\n'); return 0; } if (!n) return c.err('The syntax of this command is:\n\nNET STOP\nservice');
+    if (A === 'user' || A === 'localgroup') return yield* CT.netKonta(c, A, b); if (A !== 'start' && A !== 'stop') { if (a) c.limit('flaga', a); return c.err('The syntax of this command is:\n\nNET\n    [ LOCALGROUP | START | STOP | USER ]'); } if (!n && A === 'start') { c.ln('These Windows services are started:\n'); for (const x of c.m.svc.filter(q => q.on === 1).map(q => q.opis).sort()) c.ln('   ' + x); c.ln('\nThe command completed successfully.\n'); return 0; } if (!n) return c.err('The syntax of this command is:\n\nNET STOP\nservice');
     if (!s) { c.err('The service name is invalid.\n' + HELP(2185)); return 2; } if (A === 'start') { if (s.on === 1) { c.err('The requested service has already been started.\n' + HELP(2182)); return 2; } c.ln('The ' + s.opis + ' service is starting.'); const r = uruchom(c, s); if (r.blad) { c.err('The ' + s.opis + ' service could not be started.\n\nThe service did not report an error.\n' + HELP(3534)); return 2; } c.ln('The ' + s.opis + ' service was started successfully.\n'); return 0; }
     if (s.on !== 1) { c.err('The ' + s.opis + ' service is not started.\n' + HELP(3521)); return 2; } c.ln('The ' + s.opis + ' service is stopping.'); c.m = U.stop(c.m, s.n, c.env.now()); c.ln('The ' + s.opis + ' service was stopped successfully.\n'); return 0;
   });

@@ -71,6 +71,7 @@ main:focus{outline:0}
 .t-log,.nakladka pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-all}
 .t-miara{position:absolute;visibility:hidden;white-space:pre;pointer-events:none}
 .t-wiersz{position:relative;display:flow-root}.t-wiersz[hidden]{display:none}.t-znak{position:absolute;left:0;top:0;white-space:break-spaces;line-break:anywhere;pointer-events:none}
+.t-pole.tajne{color:transparent}.t-pole.tajne::selection{background:none;color:transparent}
 .t-pole{display:block;width:100%;margin:0;margin-top:var(--gora,0);border:0;padding:0;outline:0;resize:none;overflow:hidden;background:none;color:#fff;caret-color:var(--zolty);caret-shape:block;text-indent:var(--wciecie);white-space:break-spaces;line-break:anywhere;min-height:1lh}
 .k-wpis{color:#fff;white-space:break-spaces;line-break:anywhere}.k-err{color:#ff9c92}.k-sym{color:#ffd564}.k-kat{color:#7fb8ff;font-weight:700}.k-obraz{color:#ec9ef0}.k-arch{color:#ff9c92}.k-traf{color:#ff8d80;font-weight:700}.k-plik,.k-nr{color:#79e2a6}.k-sep{color:#74d7dd}.k-ip{color:#ffd564}
 .pr-u{color:#79e2a6;font-weight:700}.pr-r{color:#ff8d80}.pr-p{color:#7fb8ff;font-weight:700}

@@ -169,7 +169,7 @@
     for (const k of kat) for (const x of roz) { const r = F.get(m, k + n + x); if (r.node && !r.node.d) return r; } return null;
   };
   C.plik = function* (c, r, wolane) {
-    const o = r.seg[r.seg.length - 1], b = o.toLowerCase().replace(/\.(exe|com)$/, ''), R = rej(c.m); if (/\.(bat|cmd)$/i.test(o)) { yield* C.bat(c.sh, r.node.c, c.name, argi(c.raw), r.seg, wolane); c.bezEl = 1; return c.sh.kod; }
+    const o = r.seg[r.seg.length - 1], b = o.toLowerCase().replace(/\.(exe|com)$/, ''), R = rej(c.m); if (/\.(bat|cmd)$/i.test(o)) { if (c.wlasne !== null) c.sh.we = { t: c.wlasne, i: 0 }; yield* C.bat(c.sh, r.node.c, c.name, argi(c.raw), r.seg, wolane); c.bezEl = 1; return c.sh.kod; }
     if (R[b] && !R[b].wbud) { c.name = b; c.kanon = R[b].nazwa; if (c.args.some(a => a.s && a.v === '/?')) { c.out(CT.pomoc(c.m.os, R[b].nazwa, c.env.lang, '', c.tty ? c.env.cols : 0)); return 0; } return yield* R[b].fn(c); }
     c.limit('program', o); c.sym('„' + o + '” to plik na niby, nic się nie uruchomi.', '“' + o + '” is a pretend file, nothing will start.'); return 0;
   };

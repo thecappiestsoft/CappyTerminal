@@ -1,7 +1,7 @@
 'use strict';
 // Wczytuje silnik do Node i daje prosty sterownik: komendy po kolei, odpowiedzi z listy.
 const path = require('path'), S = path.join(__dirname, '..', 'src', 'js');
-const PLIKI = ['fs', 'powloka', 'bash', 'linux', 'cmd', 'windows', 'uslugi', 'admin', 'winadmin', 'pomoc', 'pomoc2', 'dos', 'swiat', 'lekcje', 'usterki', 'lekcje2', 'fabula', 'gra', 'wyjasnij'];
+const PLIKI = ['fs', 'powloka', 'bash', 'linux', 'cmd', 'windows', 'uslugi', 'admin', 'winadmin', 'pomoc', 'pomoc2', 'komendy3', 'dos', 'swiat', 'lekcje', 'usterki', 'lekcje2', 'lekcje3', 'fabula', 'gra', 'wyjasnij'];
 for (const p of PLIKI) { const f = path.join(S, p + '.js'); if (require('fs').existsSync(f)) require(f); }
 const CT = globalThis.CT;
 // → {m, out, err, all, zd, kod, pyt}; odp: lista odpowiedzi na pytania (line/key/stdin/sleep/edit)

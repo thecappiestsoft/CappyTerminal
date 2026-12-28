@@ -375,3 +375,51 @@ grep -c ala a.txt b.log
 grep -l ala *.txt
 grep -ci ERROR b.log
 grep -vn ala a.txt
+tar -cf x.tar docs; tar -tf x.tar
+tar -cvzf x.tar.gz docs a.txt; mkdir n; tar -xvf x.tar.gz -C n; ls n
+tar -tvf brak.tar
+tar -tzf brak.tar.gz
+tar -cf x.tar brak
+tar -tf a.txt
+tar -tzf a.txt
+tar
+tar -cf x.tar
+tar -czvf
+tar czf x.tgz docs/stare && tar tf x.tgz
+tar -cf x.tar docs; tar -xf x.tar zzz
+tar -cf x.tar docs; tar -xf x.tar -C brak
+tar -cf x.tar -C docs raport.txt stare && tar -tf x.tar
+tar -cf x.tar docs; rm -r docs; tar -xf x.tar docs/stare; ls -R docs
+tar -cf x.tar docs; echo zmiana > docs/raport.txt; tar -xf x.tar; cat docs/raport.txt
+gzip a.txt; ls a*; gunzip a.txt.gz; ls a*; cat a.txt
+gzip -k a.txt; ls a*
+gzip brak
+gzip docs
+gunzip a.txt
+gzip a.txt; gzip a.txt.gz; echo $?
+gzip -d a.txt.gz
+tar -cf x.tar docs; gzip x.tar; ls x*; tar -tzf x.tar.gz; gunzip x.tar.gz; tar -tf x.tar
+diff a.txt a.txt; echo $?
+diff a.txt b.log
+diff b.log a.txt; echo $?
+cp liczby.txt c.txt; sed -i 's/linia 7$/ZMIANA/' c.txt; echo nowa >> c.txt; diff liczby.txt c.txt; diff -u liczby.txt c.txt | tail -n +3
+diff liczby.txt pusty.txt
+diff pusty.txt a.txt
+diff -u pusty.txt a.txt | tail -n +3
+diff a.txt brak
+diff a.txt
+diff
+diff docs nic
+diff -q a.txt b.log
+cp -r docs d2; echo x >> d2/raport.txt; touch d2/nowy; diff -r docs d2; diff -rq docs d2; diff docs d2
+diff a.txt docs
+printf 'a\nb' > p; printf 'a\nb\n' > q; diff p q; diff -u p q | tail -n +3
+printf 'A\nb\nc\n' > p; printf 'a\nX\nc\nd\n' > q; diff -i p q
+printf 'x\na\na\nb\n' > p; printf 'x\na\na\na\nb\n' > q; diff p q; diff q p
+printf '1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n' > p; printf '1\nA\n3\n4\n5\n6\n7\n8\n9\n10\n11\nB\n13\n14\n' > q; diff p q; diff -u p q | tail -n +3
+ln
+ln -s a.txt a.txt
+ln brak x
+alias; alias zz
+alias ll='ls -l' b="echo it's"; alias; alias ll; unalias ll; alias
+unalias zz

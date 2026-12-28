@@ -11,11 +11,13 @@
     const f = {}, a = []; for (const x of c.args) { if (!x.s) { a.push(x.v); continue; } const s = x.v.slice(1).toLowerCase(); if (znane.includes(s) && s) f[s] = true; else { c.limit('flaga', x.v); c.err(zly(x.v.slice(1), x.v)); return null; } }
     return { f, a };
   }
+  // Ścieżka taka, jaką widać po wejściu przez dowiązanie; bez dowiązań to po prostu prawdziwe miejsce
+  const logiczna = (c, p, seg) => { const a = F.abs(c.m, p); return a.join('\\').toLowerCase() === seg.join('\\').toLowerCase() ? seg : a; };
   const zlaSkl = () => W.syntax, zlySw = s => 'Invalid switch - "' + s + '".', dzikie = s => /[*?]/.test(s);
   // Wzorzec albo ścieżka → {dir, seg, pre, l: [węzły], wz}; katalog traktowany jest jak katalog\*
   function zbior(c, p, opc) {
     opc = opc || {}; const i = Math.max(p.lastIndexOf('\\'), p.lastIndexOf('/'), /^[a-z]:/i.test(p) ? 1 : -1), pre = p.slice(0, i + 1), n = p.slice(i + 1);
-    if (!dzikie(n)) { const r = c.get(p); if (r.node && r.node.d && !opc.plik) return { ...r, dir: r.node, pre: p.replace(/\\$/, '') + '\\', l: F.sort(c.m, r.node.k).filter(x => opc.ukryte || !x.h), katalog: true, wz: '*' }; const o = c.get(pre || '.'); return { ...r, dir: o.node && o.node.d ? o.node : null, seg: o.seg, pre, l: r.node ? [r.node] : [], wz: n, blad: r.err }; }
+    if (!dzikie(n)) { const r = c.get(p), lk = c.lget(p); if (r.node && r.node.d && !opc.plik) return { ...r, dir: r.node, pre: p.replace(/\\$/, '') + '\\', l: F.sort(c.m, r.node.k).filter(x => opc.ukryte || !x.h), katalog: true, wz: '*' }; const o = c.get(pre || '.'); return { ...r, dir: o.node && o.node.d ? o.node : null, seg: o.seg, pre, l: lk.node && lk.node.l !== undefined ? [lk.node] : r.node ? [r.node] : [], wz: n, blad: lk.node ? null : r.err }; }
     const r = c.get(pre || '.'); if (!r.node || !r.node.d) return { dir: null, seg: r.seg, pre, l: [], wz: n, blad: r.err === 'EDRIVE' ? r.err : 'ENOPATH' }; const re = F.glob(n === '*.*' ? '*' : n, true);
     return { dir: r.node, seg: r.seg, pre, wz: n, dzikie: true, l: F.sort(c.m, r.node.k).filter(x => re.test(x.n) && (opc.ukryte || !x.h)) };
   }
@@ -24,19 +26,19 @@
 
   def('cd chdir', wb, function* (c) {
     let r = c.raw.trim(); const d = /^\/d(\s+|$)/i.exec(r); if (d) r = r.slice(d[0].length); r = r.replace(/"/g, '').trim(); if (!r) { if (!d) c.ln(F.str(c.m, c.m.cwd)); return 0; } if (/^\/\S/.test(r) && !c.get(r).node) c.limit('flaga', r.split(/\s/)[0]);
-    const x = c.get(r.replace(/^\.{3,}$/, '.')); if (x.err === 'EDRIVE') return c.err(W.nodrive); if (!x.node) return c.err(x.err === 'ENOTDIR' ? W.baddir : W.nopath); if (!x.node.d) return c.err(W.baddir); c.m = { ...c.m, cwd: x.seg, prev: c.m.cwd }; return 0;
+    const x = c.get(r.replace(/^\.{3,}$/, '.')); if (x.err === 'EDRIVE') return c.err(W.nodrive); if (!x.node) return c.err(x.err === 'ENOTDIR' ? W.baddir : W.nopath); if (!x.node.d) return c.err(W.baddir); c.m = { ...c.m, cwd: logiczna(c, r.replace(/^\.{3,}$/, '.'), x.seg), prev: c.m.cwd }; return 0;
   });
   def('dir', wb, function* (c) {
     const o = przel(c, ['s', 'a', 'b'], s => 'Parameter format not correct - "' + s + '".'); if (!o) return 1; const f = o.f, a = o.a.length ? o.a : ['.']; let nag = false, brak = false, kod = 0, sum = [0, 0, 0], ost = [0, 0, 0];
     const wolne = () => String(licz(F.free(c.m) * 1024)), glowa = () => { if (!nag && !f.b) c.out(' Volume in drive C is ' + c.m.disk.label + '\n Volume Serial Number is ' + c.m.disk.serial + '\n'); nag = true; };
     const stopka = (p, b) => c.ln(String(p).padStart(16) + ' File(s) ' + licz(b).padStart(14) + ' bytes'), stopkaD = k => c.ln(String(k).padStart(16) + ' Dir(s) ' + (' ' + wolne()).padStart(15) + ' bytes free');
-    const wpis = (x, n) => { c.out(kal(x.t) + '  ' + godz(x.t) + (x.d ? '    <DIR>          ' : licz(F.size(c.m, x)).padStart(18) + ' ')); c.ln(n || x.n, x.d ? 'kat' : ''); };
+    const wpis = (x, n) => { if (x.l !== undefined) { c.out(kal(x.t) + '  ' + godz(x.t) + '    ' + (x.lt === 'J' ? '<JUNCTION>' : x.lt === 'D' ? '<SYMLINKD>' : '<SYMLINK>').padEnd(15)); c.out(x.n, 'link'); c.ln(' [' + x.l + ']'); return; } c.out(kal(x.t) + '  ' + godz(x.t) + (x.d ? '    <DIR>          ' : licz(F.size(c.m, x)).padStart(18) + ' ')); c.ln(n || x.n, x.d ? 'kat' : ''); };
     for (const p of a) {
-      const z = zbior(c, p, { ukryte: f.a }); if (z.blad === 'EDRIVE') { kod = c.err(W.nopath); continue; } if (!z.dir && !(f.s && z.dzikie)) { kod = c.err(W.nofile); continue; } glowa(); if (z.l.length === 1 && z.l[0].h && !f.a) z.l = [];
+      const z = zbior(c, p, { ukryte: f.a }); if (z.blad === 'EDRIVE') { kod = c.err(W.nopath); continue; } if (!z.dir && !(f.s && z.dzikie)) { kod = c.err(W.nofile); continue; } glowa(); if (z.l.length === 1 && z.l[0].h && !f.a) z.l = []; if (z.katalog) z.seg = logiczna(c, p, z.seg);
       const cale = z.katalog || z.wz === '*' || z.wz === '*.*', re = F.glob(z.wz === '*.*' ? '*' : z.wz, true), kolej = []; let traf = 0; ost = [0, 0, 0];
       const blok = (d, seg, l) => {
         if (f.b) { for (const x of l) { c.ln(f.s ? F.str(c.m, seg.concat(x.n)) : x.n, x.d ? 'kat' : ''); traf++; } return; } const kr = cale && seg.length; if (!l.length && !kr && !(cale && !f.s)) return; traf++;
-        c.out('\n Directory of ' + F.str(c.m, seg) + '\n\n'); if (kr) { wpis(d, '.'); wpis(F.walk(c.m, seg.slice(0, -1)).node, '..'); } for (const x of l) wpis(x); const pl = l.filter(x => !x.d), b = pl.reduce((s, x) => s + F.size(c.m, x), 0), k = l.length - pl.length + (kr ? 2 : 0); stopka(pl.length, b); ost = [pl.length, b, k]; sum = sum.map((x, i) => x + ost[i]);
+        c.out('\n Directory of ' + F.str(c.m, seg) + '\n\n'); if (kr) { wpis(d, '.'); wpis(F.walk(c.m, seg.slice(0, -1)).node, '..'); } for (const x of l) wpis(x); const pl = l.filter(x => !x.d && !x.lt), b = pl.reduce((s, x) => s + F.size(c.m, x), 0), k = l.length - pl.length + (kr ? 2 : 0); stopka(pl.length, b); ost = [pl.length, b, k]; sum = sum.map((x, i) => x + ost[i]);
       };
       const idz = (d, seg) => { blok(d, seg, cale ? F.sort(c.m, d.k).filter(x => f.a || !x.h) : F.sort(c.m, d.k).filter(x => re.test(x.n) && (f.a || !x.h))); for (const x of F.sort(c.m, d.k)) if (x.d) idz(x, seg.concat(x.n)); };
       if (f.s) idz(z.dir, z.seg); else blok(z.dir, z.seg, z.l);
@@ -66,7 +68,7 @@
     }
     const o = przel(c, ['y', '-y'], zlaSkl); if (!o) return 1; if (!o.a.length || o.a.length > 2) return skl(c); const ile = n => { c.ln(String(n).padStart(9) + ' file(s) copied.'); return n ? 0 : 1; };
     if (/^nul$/i.test(o.a[0])) { const b = c.write(o.a[1] || '', ''); if (b) return c.err(W.nofile); return ile(1); }
-    const z = zbior(c, o.a[0]), pl = z.l.filter(x => !x.d); if (!pl.length) { if (z.katalog || z.dzikie) { c.ln(z.pre + z.wz + ' '); c.err(W.nofile); return ile(0); } return c.err(z.blad === 'ENOENT' || !z.blad ? W.nofile : W.nopath); }
+    const z = zbior(c, o.a[0]), pl = z.l.map(x => { if (x.l === undefined) return x; const q = F.walk(c.m, z.seg.concat(x.n)).node; return q ? { ...q, n: x.n } : { d: 1 }; }).filter(x => !x.d); if (!pl.length) { if (z.katalog || z.dzikie) { c.ln(z.pre + z.wz + ' '); c.err(W.nofile); return ile(0); } return c.err(z.blad === 'ENOENT' || !z.blad ? W.nofile : W.nopath); }
     if (o.a[1] && /^nul$/i.test(o.a[1])) return ile(pl.length); const cel = o.a[1] || '.', C = c.get(cel), wK = C.node && C.node.d; if (!wK && (C.err && C.err !== 'ENOENT' || !C.node && /\\$/.test(cel))) { c.err(W.nopath); return ile(0); } if (dzikie(cel) || !wK && C.seg && /[<>"|?*]/.test(C.seg[C.seg.length - 1])) { c.err(W.badname); return ile(0); }
     let n = 0, wsz = !!o.f.y || !c.env.pytania && !o.f['-y'], zlacz = '';
     for (const x of pl) {
@@ -83,12 +85,12 @@
     const kats = seg => { for (let i = 1; i <= seg.length; i++) { const q = F.walk(c.m, seg.slice(0, i)); if (!q.node) c.put(q.seg, F.dir(seg[i - 1], [], t)); } }; let n = 0, wsz = !!o.f.y; const pre = z.pre === '' ? 'C:' : z.pre, re = F.glob(z.wz === '*.*' ? '*' : z.wz, true);
     const idz = function* (d, seg, s, l) {
       if (kat && (l.some(x => !x.d) || o.f.e)) kats(seg);
-      for (const x of l.filter(y => !y.d)) { const cs = kat ? seg.concat(x.n) : C.seg, st = F.walk(c.m, cs); if (!kat) kats(cs.slice(0, -1)); if (st.node && !wsz) { const q = yield* pytaj(c, 'Overwrite ' + F.str(c.m, st.seg) + ' (Yes/No/All)? ', 'yna'); if (q === 'n') continue; if (q === 'a') wsz = true; } c.ln(s + x.n); if (!wstaw(c, cs.slice(0, -1), x, cs[cs.length - 1])) { c.err('Insufficient disk space'); return false; } n++; }
+      for (const x of l.filter(y => !y.d && y.l === undefined)) { const cs = kat ? seg.concat(x.n) : C.seg, st = F.walk(c.m, cs); if (!kat) kats(cs.slice(0, -1)); if (st.node && !wsz) { const q = yield* pytaj(c, 'Overwrite ' + F.str(c.m, st.seg) + ' (Yes/No/All)? ', 'yna'); if (q === 'n') continue; if (q === 'a') wsz = true; } c.ln(s + x.n); if (!wstaw(c, cs.slice(0, -1), x, cs[cs.length - 1])) { c.err('Insufficient disk space'); return false; } n++; }
       if (rek) for (const x of F.sort(c.m, d.k)) if (x.d && !x.h) if ((yield* idz(x, seg.concat(x.n), s.replace(/^C:$/, '') + x.n + '\\', F.sort(c.m, x.k).filter(y => !y.h && (y.d || re.test(y.n))))) === false) return false; return true;
     }; yield* idz(z.dir, C.seg, pre, z.l); return kon(n);
   });
   def('move', wb, function* (c) {
-    const o = przel(c, ['y', '-y'], zlaSkl); if (!o) return 1; if (!o.a.length || o.a.length > 2) return skl(c); const z = zbior(c, o.a[0]); let l = z.dzikie ? z.l.filter(x => !x.d) : z.l; const zr = z.katalog ? F.walk(c.m, z.seg).node : null, segZ = z.seg;
+    const o = przel(c, ['y', '-y'], zlaSkl); if (!o) return 1; if (!o.a.length || o.a.length > 2) return skl(c); const lnk = !dzikie(o.a[0]) && (c.lget(o.a[0]).node || {}).l !== undefined, z = zbior(c, o.a[0], { plik: lnk }); let l = z.dzikie ? z.l.filter(x => !x.d) : z.l; const zr = z.katalog ? F.walk(c.m, z.seg).node : null, segZ = z.seg;
     if (!zr && !l.length) return c.err(z.dzikie ? 'A duplicate file name exists, or the file\ncannot be found.' : z.blad === 'ENOENT' ? W.nofile : W.nopath); const cel = o.a[1] || '.', C = c.get(cel), wK = C.node && C.node.d;
     if (!C.node && (C.err !== 'ENOENT' || /\\$/.test(cel) && !zr)) { c.err(W.nopath); c.ln('        0 ' + (zr ? 'dir' : 'file') + '(s) moved.'); return 1; } if (dzikie(cel)) return c.err(W.badname);
     if (zr) {
@@ -118,7 +120,7 @@
   def('rmdir rd', { wbud: 1, niszczy: 1 }, function* (c) {
     const o = przel(c, ['s', 'q'], zlySw); if (!o) return 1; if (!o.a.length) return skl(c); let k = 0;
     for (const p of o.a) {
-      if (dzikie(p)) { k = c.err(W.badname); continue; } if (o.f.s && !o.f.q && (yield* pytaj(c, p + ', Are you sure (Y/N)? ', 'yn')) === 'n') { k = 1; continue; } const r = c.get(p); if (!r.node) { k = c.err(r.err === 'ENOENT' ? W.nofile : W.nopath); continue; } if (!r.node.d) { k = c.err(W.baddir); continue; }
+      if (dzikie(p)) { k = c.err(W.badname); continue; } if (o.f.s && !o.f.q && (yield* pytaj(c, p + ', Are you sure (Y/N)? ', 'yn')) === 'n') { k = 1; continue; } const r = c.lget(p); if (!r.node) { k = c.err(r.err === 'ENOENT' ? W.nofile : W.nopath); continue; } if (r.node.l !== undefined && r.node.lt) { c.put(r.seg, null); continue; } if (!r.node.d) { k = c.err(W.baddir); continue; }
       if (r.node.k.length && !o.f.s) { k = c.err(W.notempty); continue; } if (r.seg.every((x, i) => F.same(c.m, x, c.m.cwd[i] || ''))) { if (o.f.s) c.put(r.seg, { ...r.node, k: [] }); k = c.err(W.used); continue; } c.put(r.seg, null);
     } return k;
   });
@@ -128,7 +130,7 @@
     const o = przel(c, [], zlaSkl); if (!o) return 1; if (!o.a.length) return skl(c); let k = 0; const w = o.a.length > 1;
     for (const p of o.a) {
       if (/^nul$/i.test(p)) continue; const z = dzikie(p) ? zbior(c, p) : null, l = z ? z.l.filter(x => !x.d).map(x => ({ n: z.pre + x.n, r: c.read(z.pre + x.n) })) : [{ n: p, r: c.read(p) }]; if (!l.length) { k = c.err(W.nofile); continue; }
-      for (const x of l) { if (x.r.err) { k = c.err(x.r.err === 'EISDIR' ? W.denied : x.r.err === 'ENOENT' ? W.nofile : W.nopath); if (w && x.r.err !== 'ENOPATH') c.err('Error occurred while processing: ' + x.n + '.'); continue; } if (w || z) c.sh.emit('\n' + x.n + '\n\n\n', 'nagl'); c.out(x.r.c); }
+      for (const x of l) { if (x.r.err) { k = c.err(x.r.err === 'EISDIR' || x.r.err === 'EACCES' ? W.denied : x.r.err === 'ENOENT' ? W.nofile : W.nopath); if (w && x.r.err !== 'ENOPATH') c.err('Error occurred while processing: ' + x.n + '.'); continue; } if (w || z) c.sh.emit('\n' + x.n + '\n\n\n', 'nagl'); c.out(x.r.c); }
     } return k;
   });
   def('more', function* (c) {

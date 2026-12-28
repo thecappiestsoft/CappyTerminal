@@ -19,11 +19,12 @@
     sym(pl, en) { this.sh.emit('[CappyTerminal] ' + CT.L(this.env.lang, pl, en) + '\n', 'sym'); return 1; }
     limit(rodzaj, co) { this.sh.ev('granica', { rodzaj, co, cmd: this.name }); }
     get(p) { return F.get(this.m, p); }
+    lget(p) { return F.lget(this.m, p); }
     put(seg, node) { this.m = F.put(this.m, seg, node, this.env.now()); }
     read(p) { // {c} albo {err}
       if (CT.jestNul(this.m, p)) return { c: '' };
       const r = this.get(p); if (!r.node) return { err: r.err }; if (r.node.d) return { err: 'EISDIR' }; if (!F.wolno(this.m, r.seg, r.node, 4)) return { err: 'EACCES' };
-      if (r.node.v) this.sh.ev('wielki', { p }); return { c: r.node.c, node: r.node, seg: r.seg };
+      if (r.node.a || r.node.s) this.sh.ev('archiwum', { p }); else if (r.node.v) this.sh.ev('wielki', { p }); return { c: r.node.c, node: r.node, seg: r.seg };
     }
     write(p, tekst, dopisz) { return CT.zapisz(this.sh, p, tekst, dopisz); }
     *wejscie() { // całe wejście z potoku albo z klawiatury
@@ -44,7 +45,7 @@
     if (F.win(m) && /[<>"|?*:]/.test(r.seg[r.seg.length - 1])) return 'EBADNAME';
     if (r.node ? r.node.r || !F.wolno(m, r.seg, r.node, 2) : !F.wpis(m, r.seg)) return 'EACCES';
     const t = sh.env.now(), stary = r.node, baza = dopisz && stary ? stary : null;
-    const nowy = { ...(stary || { n: r.seg[r.seg.length - 1] }), t, c: (baza ? baza.c : '') + tekst }; if (!baza) delete nowy.v;
+    const nowy = { ...(stary || { n: r.seg[r.seg.length - 1] }), t, c: (baza ? baza.c : '') + tekst }; if (!baza) delete nowy.v; delete nowy.a; delete nowy.s; delete nowy.gz;
     if (tekst && F.free(m) + (stary ? F.blocks(m, stary) : 0) < F.blocks(m, nowy)) { if (!baza) sh.m = F.put(m, r.seg, { ...nowy, c: '' }, t); return 'ENOSPC'; }
     sh.m = F.put(m, r.seg, nowy, t); return null;
   };
@@ -61,14 +62,14 @@
   };
   const P_ = m => F.win(m) ? CT.cmd : CT.bash;
   CT.uruchom = function* (m, linia, env) {
-    const sh = CT.powloka(m, env), P = P_(m); let plan;
+    const wpisana = linia; linia = CT.skroty(m, linia); const sh = CT.powloka(m, env), P = P_(m); let plan, dop = '';
     for (;;) {
       try { plan = P.parsuj(linia, sh); break; } catch (e) {
-        if (e && e.niepelne && env.pytania !== false && !e.koniec) { const d = yield { k: 'line', p: P.dalej, dalszy: 1 }; if (d === null) { sh.emit('^C\n'); sh.kod = sh.el = 130; sh.ev('ctrlc', {}); return koniec(); } linia += '\n' + d; continue; }
+        if (e && e.niepelne && env.pytania !== false && !e.koniec) { const d = yield { k: 'line', p: P.dalej, dalszy: 1 }; if (d === null) { sh.emit('^C\n'); sh.kod = sh.el = 130; sh.ev('ctrlc', {}); return koniec(); } linia += '\n' + d; dop += '\n' + d; continue; }
         CT.bladSkladni(sh, e); return koniec();
       }
     }
-    function koniec() { sh.m = { ...sh.m, kod: F.win(sh.m) ? sh.el : sh.kod }; return { m: sh.m, kod: sh.kod, zd: sh.zd, linia }; }
+    function koniec() { sh.m = { ...sh.m, kod: F.win(sh.m) ? sh.el : sh.kod }; return { m: sh.m, kod: sh.kod, zd: sh.zd, linia: wpisana + dop }; }
     try { yield* CT.lista(sh, P, plan); } catch (e) {
       sh.celOut = sh.celErr = null; sh.skrypt = null;
       if (e === CT.PRZERWIJ) { sh.emit('^C\n'); sh.kod = sh.el = 130; sh.ev('ctrlc', {}); }
@@ -120,6 +121,7 @@
         if (e.typ) { if (stdin !== null) sh.we = { t: stdin, i: 0 }; yield* P.zlozony(sh, e); k = sh.kod; }
         else if (e.name === '' || e.name === undefined) { k = e.kod || 0; if (e.pusty) yield* e.pusty(); }
         else { c = new Kontekst(sh, e.name, e.args, { wlasne: stdin, zPliku, raw: e.raw, tty: !out && sh.env.tty !== false, e }); k = yield* P.wykonaj(c); if (k === undefined) k = 0; }
+      } catch (x) { if (c && x === CT.PRZERWIJ) sh.ev('cmd', { name: c.kanon || e.name, args: e.args.map(a => a.v === undefined ? a : a.v), kod: 130 }); throw x;
       } finally { sh.celOut = so; sh.celErr = se; sh.we = we0; if (e.po) e.po(); }
       if (wiele && !e.wspolna) sh.m = { ...sh.m, cwd: przed.cwd, env: przed.env, zm: przed.zm };
       if (c) sh.ev('cmd', { name: c.kanon || e.name, args: e.args.map(a => a.v === undefined ? a : a.v), kod: k, zmiana: sh.m.root !== przedEtapem.root });
@@ -130,6 +132,13 @@
       if (rura) wej = rura.b; sh.kod = k; if (!c || !c.bezEl) sh.el = k;
     }
   }
+  // Skróty (alias, doskey) działają tylko w wierszu wpisanym z klawiatury, nie w skryptach
+  CT.skroty = (m, linia) => {
+    if (!m.al || !Object.keys(m.al).length) return linia; const ma = n => Object.prototype.hasOwnProperty.call(m.al, n);
+    if (F.win(m)) { const x = /^(\S+)(?:\s+([^]*))?$/.exec(linia), n = x && x[1].toLowerCase(); if (!x || !ma(n)) return linia; const r = x[2] || '', a = r.match(/(?:"[^"]*"|\S)+/g) || []; return m.al[n].replace(/\$([*1-9tgblTGBL$])/g, (y, z) => z === '*' ? r : /\d/.test(z) ? a[z - 1] || '' : { t: ' & ', g: '>', b: '|', l: '<', $: '$' }[z.toLowerCase()]); }
+    const rozwin = (s, byly) => { let w = '', i = 0, start = true, q = ''; while (i < s.length) { const z = s[i]; if (q) { if (z === '\\' && q === '"') { w += z; i++; } else if (z === q) q = ''; w += s[i++] || ''; continue; } if (start && /[\w.-]/.test(z)) { const n = /^[\w.-]+/.exec(s.slice(i))[0], po = s[i + n.length]; i += n.length; if (ma(n) && !byly.includes(n) && (po === undefined || /[\s|&;<>()]/.test(po))) w += rozwin(m.al[n], byly.concat(n)); else w += n; start = po === '='; if (start) start = false; else if (['do', 'then', 'else', 'if', 'while', 'time'].includes(n)) start = true; continue; } if (z === '"' || z === "'") { q = z; start = false; } else if (/[|&;(\n]/.test(z)) start = true; else if (!/\s/.test(z)) start = false; if (z === '\\') { w += z; i++; } w += s[i++] || ''; } return w; };
+    return rozwin(linia, []);
+  };
   CT.L = (lang, pl, en) => lang === 'en' ? en : pl;
   CT.Kontekst = Kontekst;
 

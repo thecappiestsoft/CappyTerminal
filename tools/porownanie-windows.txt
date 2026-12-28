@@ -380,3 +380,55 @@ curl -s http://localhost:1
 [@echo off¶for /l %%i in (1,1,3) do (¶echo nr %%i¶)¶echo 100%%] t
 [@echo off¶t2] t
 [@echo off¶foo bar¶(] t
+tar -cf x.tar docs & tar -tf x.tar
+tar -cvf x.tar docs
+tar -czf x.tar.gz docs a.txt & mkdir n & tar -xvf x.tar.gz -C n & dir /b n
+tar -tvf brak.tar
+tar -cf x.tar brak
+tar -tf a.txt
+tar
+tar -cf x.tar
+tar -cf x.tar docs & tar -tvf x.tar
+tar -cf x.tar a.txt & tar -xf x.tar zzz
+tar -cf x.tar -C docs raport.txt stare & tar -tf x.tar
+tar -cf x.tar docs\stare a.txt & tar -tf x.tar
+fc a.txt a.txt
+copy a.txt c.txt>nul & echo nowy>> c.txt & fc a.txt c.txt
+fc a.txt b.log
+fc liczby.txt a.txt
+fc a.txt brak.txt
+fc brak.txt a.txt
+fc a.txt
+fc /n a.txt b.log
+fc a.txt pusty.txt
+fc pusty.txt a.txt
+(for /f "delims=" %i in (liczby.txt) do @if "%i"=="linia 7" (echo ZMIANA) else (echo %i)) > c.txt & fc liczby.txt c.txt & fc /n liczby.txt c.txt
+(echo linia 0&type liczby.txt) > c.txt & fc liczby.txt c.txt
+(echo a&echo b&echo c&echo d) > p.txt & (echo a&echo b) > q.txt & fc p.txt q.txt
+(echo a&echo b&echo c&echo d) > p.txt & (echo a&echo b&echo c&echo X) > q.txt & fc p.txt q.txt
+(echo a&echo b&echo c&echo d) > p.txt & (echo a&echo b&echo N&echo c&echo d) > q.txt & fc p.txt q.txt
+(echo a&echo b&echo c&echo d) > p.txt & (echo a&echo X&echo c&echo Y) > q.txt & fc p.txt q.txt
+(echo a&echo b&echo c&echo d) > p.txt & (echo a&echo b&echo d) > q.txt & fc p.txt q.txt
+(echo a&echo b&echo c&echo d&echo e&echo f&echo g&echo h) > p.txt & (echo a&echo X&echo c&echo d&echo e&echo Y&echo g&echo h) > q.txt & fc /n p.txt q.txt
+(echo A&echo b) > p.txt & (echo a&echo B) > q.txt & fc /c p.txt q.txt
+robocopy docs kop /e
+robocopy docs kop
+robocopy brak kop /njh
+robocopy docs kop /e /njh /njs /ndl /nfl
+robocopy docs kop /e >nul & echo x> kop\obcy.txt & robocopy docs kop /mir & dir /b kop
+robocopy docs kop *.log /s /njh
+robocopy docs kop /e /l /njh & dir /b kop
+robocopy docs kop /e >nul & echo zmiana>> kop\raport.txt & robocopy docs kop /e /njh
+robocopy docs kop /e >nul & mkdir kop\nowy & echo x> kop\nowy\o.txt & robocopy docs kop /e /njh & robocopy docs kop /mir /njh /njs
+robocopy docs kop /e >nul & robocopy docs kop /e /njh
+robocopy docs kop /e >nul & call echo %^errorlevel%
+mklink
+mklink a.txt b.log
+mklink /j zz docs & dir /b zz & rmdir zz & dir /b docs
+mklink /j zz docs & type zz\raport.txt & del zz\raport.txt & dir /b docs
+mklink /j a.txt docs
+doskey /macros
+doskey ll=dir & doskey zz=dir $* & doskey /macros & doskey ll= & doskey /macros
+(echo X&echo b&echo c&echo d) > p.txt & (echo a&echo b&echo c&echo d) > q.txt & fc p.txt q.txt
+(echo X&echo b) > p.txt & (echo a&echo b) > q.txt & fc p.txt q.txt
+(echo X&echo b&echo Y&echo d) > p.txt & (echo a&echo b&echo c&echo d) > q.txt & fc p.txt q.txt
