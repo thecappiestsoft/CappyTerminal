@@ -81,6 +81,12 @@ Zwykłe pliki HTML, CSS i JavaScript, bez zależności. Silnik w `src/js` nie ko
 
 Wspólny silnik zmieniaj tylko tutaj, a potem uruchom `node tools/synchronizuj.js`, który skopiuje go do sąsiedniego folderu `CappyPasta-Konsola`.
 
+## Program na Windows, macOS i Linux
+
+Gotowe wersje, które działają bez internetu i przeglądarki, są w [wydaniach](https://github.com/thecappiestsoft/CappyTerminal/releases/latest). Nie mają płatnego podpisu, więc przy pierwszym uruchomieniu system pokaże ostrzeżenie.
+
+Buduje je GitHub Actions z folderu [`desktop/`](desktop): podnieś wersję w `desktop/package.json`, scal zmianę i dodaj tag z tym samym numerem, np. `v1.0.1`. Paczki trafią do szkicu wydania.
+
 ## Licencja
 
 MIT, © 2026 [CappySoft.pl](https://cappysoft.pl). Czcionka Roboto ma własną licencję w folderze `fonts`.
