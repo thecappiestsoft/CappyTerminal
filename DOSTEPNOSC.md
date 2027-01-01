@@ -22,13 +22,12 @@ Błędy WCAG w axe przed i po poprawkach: 7 → 0. Liczone łącznie na wszystki
 - [x] Zły kod zadania albo numer: pole jest oznaczone i połączone z opisem błędu (3.3.1, 3.3.3)
 - [x] Tryb klasowy: po zmianie etapu fokus nie ginie, a postęp klasy, atak drukarki i koniec zadania są ogłaszane (2.4.3, 4.1.3)
 - [x] Diody na rzutniku mają ptaszek, nie tylko kolor (1.4.1)
-- [x] Limit czasu jest domyślnie wyłączony; przy włączonym ogłaszane jest 5 minut, minuta i koniec (2.2.1)
+- [x] Limit czasu jest domyślnie wyłączony; przy włączonym ogłaszane jest 5 minut, minuta i koniec, a każdy może dodać sobie 5 minut dowolną liczbę razy, także po upływie czasu (2.2.1)
 
 ## Do zrobienia
 
 - [ ] Test z NVDA i ręczny test klawiaturą.
 - [ ] Tryb wysokiego kontrastu Windows: style są dodane, ale nie sprawdzono ich na żywo.
-- [ ] Uczeń nie może sam wydłużyć limitu czasu, ustawia go osoba prowadząca (2.2.1). Do decyzji, czy dodać taki przycisk.
 
 ## Znane ograniczenia
 

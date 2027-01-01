@@ -1,7 +1,7 @@
 {
   "name": "cappyterminal",
   "productName": "CappyTerminal",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Za darmo: symulator terminala Linux, Windows i DOS w przeglądarce. Piaskownica, zepsute serwery i tryb klasowy. Offline, bez kont, PL/EN.",
   "main": "main.js",
