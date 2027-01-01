@@ -5,15 +5,21 @@
 <title>CappyTerminal – terminal, w którym można wszystko zepsuć</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <meta name="description" content="Symulator wiersza poleceń Linuxa, Windows i DOS w przeglądarce. Bezpieczna piaskownica, zepsute serwery do naprawy i praca z całą klasą.">
+<meta name="cappy-a11y" content="v1">
 <meta name="theme-color" content="#22333d">
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="src/css/kapi.css">
 <link rel="stylesheet" href="src/css/wspolne.css">
 <link rel="stylesheet" href="src/css/app.css">
+<link rel="stylesheet" href="src/css/cappy-a11y.css">
 </head>
 <body>
 <noscript>Ta aplikacja potrzebuje JavaScriptu. This app needs JavaScript.</noscript>
+<a class="skip-link" href="#main">Przejdź do treści</a>
 <div id="app"></div>
+<!-- komunikaty dla czytników ekranu (cappy-a11y v1) -->
+<div id="a11y-polite" class="ukryte" aria-live="polite" aria-atomic="true"></div>
+<div id="a11y-alert" class="ukryte" role="alert"></div>
 <script src="src/js/fs.js"></script>
 <script src="src/js/powloka.js"></script>
 <script src="src/js/bash.js"></script>
@@ -41,6 +47,7 @@
 <script src="src/js/stanowisko.js"></script>
 <script src="src/js/kapi-room.js"></script>
 <script src="src/js/klasa.js"></script>
+<script src="src/js/cappy-a11y.js"></script>
 <script src="src/js/app.js"></script>
 </body>
 </html>

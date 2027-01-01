@@ -1,0 +1,33 @@
+/* cappy-a11y v1 – fragmenty ze wzorca WCAG dla aplikacji CappySoft (kopia lokalna, tylko to, czego ta aplikacja potrzebuje) */
+:root{--fokus:#0f5fa8;--blad-t:#b3261e}
+[data-swiatlo=zgaszone]{--fokus:#8cc4f5;--blad-t:#ff9c92;--metal3:#8199a5}
+.skip-link{position:absolute;left:.5rem;top:-6rem;z-index:1000;padding:.6rem 1rem;background:var(--metal);color:#fff;border-radius:.5rem;font-weight:700}
+.skip-link:focus{top:.5rem}
+#a11y-polite,#a11y-alert{top:0;left:0;position:fixed!important}
+/* obwódka fokusu co najmniej 3 : 1 na jasnych i ciemnych tłach (1.4.11) */
+:focus-visible{outline-color:var(--fokus)}
+.monitor,.szafa,.p-gora{--fokus:#8cc4f5}.kapi-pasek,.n-dol,.e-gora{--fokus:#0f5fa8}
+[data-swiatlo=zgaszone] .kapi-pasek{--fokus:#8cc4f5}
+.kapi-pasek:focus-visible,.nakladka pre:focus-visible,.karta:focus-visible,.dymek:focus-visible,.wyjasnij:focus-visible,.wyjasnij dl:focus-visible,.okno-t:focus-visible{outline:3px solid var(--fokus);outline-offset:-3px}
+::placeholder{color:var(--cichy);opacity:1}
+/* znaczenie nie tylko kolorem (1.4.1) */
+.drzewo .st-n{font-family:Roboto,sans-serif;font-weight:700;margin-left:auto}.drzewo .st-n+small,.drzewo .st-n+b{margin-left:.4rem}
+.serwer .diody i.tak{display:grid;place-items:center}.serwer .diody i.tak:after{content:"";width:.28rem;height:.5rem;border:solid #0b2a1a;border-width:0 2px 2px 0;transform:translateY(-.05rem) rotate(45deg)}
+.serwer.offline{opacity:1;background:#3d4a50;border-left-style:dashed}
+.pokoj.jest .nr:after{content:" ✓";content:" ✓" / ""}
+.wyniki .zly,.atak:not(.jest)>span{color:var(--blad-t)}
+[aria-invalid=true]{outline:2px solid var(--blad-t);outline-offset:1px}
+[aria-disabled=true]{opacity:.65;cursor:default}
+/* długi tytuł zawija się zamiast znikać pod wielokropkiem */
+.s-tytul h1{white-space:normal;overflow:visible;overflow-wrap:anywhere;min-width:0}
+/* większy tekst albo odstępy: strona rośnie, nic nie jest ucięte (1.4.4, 1.4.10, 1.4.12) */
+.start.ciasno,.mapa.ciasno{height:auto;min-height:var(--h);overflow:visible}
+.ciasno .szafa{max-height:none;flex:none;grid-auto-rows:auto}.ciasno .urz,.ciasno .urz>span{min-width:0;overflow-wrap:anywhere}
+.ciasno .ulica,.ciasno .budynek,.ciasno .pietro{flex:none;height:auto}.ciasno .pokoj{container-type:inline-size;min-height:4.4rem}.ciasno .pokoj b{overflow-wrap:anywhere}.ciasno .narz>*{min-width:0;overflow-wrap:anywhere}
+@media (max-width:420px){.ciasno .pietro{grid-template-columns:minmax(0,1fr)}.ciasno .narz{grid-template-columns:repeat(2,minmax(0,1fr))}.ciasno .m-gora{position:static;justify-content:flex-end}.taby{flex-wrap:wrap}.taby button{min-width:0;overflow-wrap:anywhere}.ciasno .ulica .wybor button{white-space:normal;padding:.2rem}.s-tytul{flex-wrap:wrap;gap:.15rem .45rem}.s-tytul h1{font-size:.92rem;line-height:1.12;flex:1 1 5.4rem}.s-tytul .blacha{white-space:normal;overflow-wrap:anywhere;min-width:0}.taby button{font-size:.88rem;padding:0 .15rem}.wybor{flex-wrap:wrap}.wybor button{overflow-wrap:normal}.wyniki th,.wyniki td{padding:.35rem .12rem;font-size:.75rem;overflow-wrap:anywhere}.dwie>*,.rzad>*,.kartka-f>*{min-width:0;overflow-wrap:anywhere}}
+/* ekran DOS nie wychodzi poza monitor, więc przycisk „Zamknij” edytora widać w całości; długa komenda mieści się w wąskim pokoju */
+.os-dos .m-ekran{grid-template-columns:minmax(0,1fr)}
+@media (max-width:340px){.pokoj .p-gorka{gap:.15rem}.pokoj .blacha{font-size:.6rem;padding:.16rem .14rem}}
+/* tryb wymuszonych kolorów (Windows) */
+@media (forced-colors:active){:focus-visible{outline-color:CanvasText}.wybor [aria-pressed=true],.narzedzie[aria-pressed=true],.taby [aria-selected=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}.przelacznik i{border:1px solid}.przelacznik i:after{background:CanvasText}.przelacznik[aria-checked=true] i{background:Highlight}.serwer .diody i,.pokoj,.serwer{border:1px solid}}
+@media print{.skip-link{display:none}}

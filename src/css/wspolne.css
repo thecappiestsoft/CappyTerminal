@@ -15,7 +15,6 @@ a{color:var(--link)}
 :focus-visible{outline:3px solid var(--niebieski);outline-offset:2px}
 [hidden]{display:none!important}
 main:focus{outline:0}
-#czytnik{top:0;left:0;position:fixed!important}
 .ukryte{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .ik{width:1.4em;height:1.4em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .zwykly,.glowny,.cofnij{min-height:2.75rem;padding:.45rem 1.05rem;border-radius:.5rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;text-decoration:none;text-align:center;line-height:1.2}
